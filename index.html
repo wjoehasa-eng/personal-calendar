@@ -4737,12 +4737,19 @@ function renderKidsSettings(){
       +'<input type="text" data-kidname="'+esc(c.id)+'" value="'+esc(c.name)+'" maxlength="10" style="width:100px;border:1px solid var(--line2);border-radius:4px;padding:5px 7px;font-size:13px"></label>';
   }).join('');
   $$('#setKids [data-kidname]').forEach(function(inp){
-    inp.addEventListener('change',function(){
+    let t=null;
+    const commit=function(restore){
+      if(t){ clearTimeout(t); t=null; }
       const v=inp.value.trim();
       const c=kKidById(inp.dataset.kidname);
-      if(!v){ if(c) inp.value=c.name; return; }
+      if(!v){ if(restore&&c) inp.value=c.name; return; }
       kRenameKid(inp.dataset.kidname,v);
+    };
+    inp.addEventListener('input',function(){
+      if(t) clearTimeout(t);
+      t=setTimeout(function(){ commit(false); },400);
     });
+    inp.addEventListener('change',function(){ commit(true); });
   });
   const info=$('#setKidsInfo'); if(info) info.textContent=kKidsInfoText();
 }
@@ -5758,7 +5765,7 @@ function fbApplyDoc(col,id,type,data){
 function fbFirstCheck(){
   if(!FB.user) return;
   fbRender();
-  if(!FB.got.events || !FB.got.cals || !FB.got.kids || !FB.serverSeen){
+  if(!FB.got.events || !FB.got.cals || !FB.got.kids || !FB.got.profile || !FB.serverSeen){
     /* 오프라인 캐시만으로 떠 있을 때는 서버 확인 뒤에 병합합니다 —
        캐시가 오래된 채로 클라우드를 덮어쓰지 않도록. */
     if(FB.tries++<40) setTimeout(fbFirstCheck,500);

@@ -295,7 +295,7 @@ input[type=date],input[type=time]{font-family:inherit}
 }
 
 /* ============================================================ 주/일 */
-.tv{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;padding-right:12px}
+.tv{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;padding-right:12px;overflow-y:auto;overflow-x:hidden}
 .tv-head{display:grid;grid-template-columns:var(--gutter,56px) repeat(var(--cols,7),1fr);flex:0 0 auto;height:52px;border-bottom:1px solid var(--line)}
 .tv-corner{border-bottom:1px solid transparent}
 .tv-hcell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-left:1px solid var(--line);min-width:0}
@@ -306,14 +306,16 @@ input[type=date],input[type=time]{font-family:inherit}
 .tv-hcell.clickable{cursor:pointer}
 .tv-hcell.clickable:hover .dn{background:var(--hover)}
 .tv-hcell.today.clickable:hover .dn{background:var(--blue-dark)}
-.tv-allday{display:grid;grid-template-columns:var(--gutter,56px) repeat(var(--cols,7),1fr);flex:0 0 auto;max-height:96px;overflow-y:auto;border-bottom:1px solid var(--line)}
+/* 종일 일정은 개수와 상관없이 하나도 잘리지 않게 모두 펼쳐 보여 줍니다(높이 제한 없음).
+   자리가 모자라면 아래 시간표가 그만큼 줄어들고, 그래도 모자라면 .tv 전체가 함께 스크롤됩니다. */
+.tv-allday{display:grid;grid-template-columns:var(--gutter,56px) repeat(var(--cols,7),1fr);flex:0 0 auto;border-bottom:1px solid var(--line)}
 .tv-allday .ad-gutter{font-size:10px;color:var(--muted);text-align:right;padding:4px 6px 0 0}
 .ad-cell{border-left:1px solid var(--line);padding:2px 2px 3px;min-height:24px;display:flex;flex-direction:column;gap:2px;min-width:0;overflow:hidden}
 .ad-chip{height:19px;border-radius:4px;background:var(--color);color:var(--fg);font-size:11px;line-height:19px;padding:0 5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer;flex:0 0 auto;font-weight:500;width:100%;max-width:100%}
 .ad-chip.cont-l{border-top-left-radius:0;border-bottom-left-radius:0}
 .ad-chip.cont-r{border-top-right-radius:0;border-bottom-right-radius:0}
 .ad-chip.done{text-decoration:line-through;opacity:.95}
-.tv-scrollwrap{flex:1 1 auto;min-height:0;overflow:auto;position:relative}
+.tv-scrollwrap{flex:1 1 auto;min-height:120px;overflow:auto;position:relative}
 .tv-inner{display:grid;grid-template-columns:var(--gutter,56px) repeat(var(--cols,7),1fr);height:1152px;position:relative;min-width:0}
 .tgutter{position:relative}
 .tgutter .hl{position:absolute;right:6px;font-size:10px;color:var(--muted);transform:translateY(-50%);white-space:nowrap}
@@ -1309,7 +1311,7 @@ body.tab-kids .sidebar{display:none}
       </div>
       <div class="field" style="flex-direction:column;align-items:stretch;gap:8px">
         <div class="sec-title">비공개 구글 시트 연결 <span class="badge" id="setStatus">로컬</span></div>
-        <div class="hint" id="setSheetNote" hidden>Firebase를 쓰는 동안에는 이 시트 동기화를 쉼니다(설정은 그대로 남아 있고, Firebase를 끄면 다시 씁니다).</div>
+        <div class="hint" id="setSheetNote" hidden>Firebase를 쓰는 동안 일정의 본체는 클라우드(Firestore)에 저장됩니다. 이 시트 주소는 「피클」이 넣어 둔 일정(<code>pickle-…</code>)을 가져오는 데 씁니다 — 한 번 넣어 두면 다른 기기(폰 홈 화면 앱)도 클라우드 설정에서 이어받습니다.</div>
         <div class="hint">Apps Script 웹 앱 주소(<code>.../exec</code>)를 넣으면 일정이 내 비공개 시트에 저장되고, 휴대폰·다른 PC에서도 같은 일정을 봅니다.</div>
         <div class="row" style="flex-wrap:nowrap">
           <input type="text" id="setUrl" placeholder="https://script.google.com/macros/s/.../exec" style="flex:1 1 auto;min-width:0">
@@ -2733,7 +2735,7 @@ function renderTime(){
   const anchor=state.view+YMD(ds[0]);
   if(state._timeAnchor!==anchor){
     state._timeAnchor=anchor;
-    requestAnimationFrame(()=>{ const sc=$('#tvScroll'); if(sc) sc.scrollTop=Math.max(0,7*HOUR_H); });
+    requestAnimationFrame(()=>{ const sc=document.querySelector('#viewTime .tv-scrollwrap'); if(sc) sc.scrollTop=Math.max(0,7*HOUR_H); });
   }
 }
 
@@ -3687,7 +3689,7 @@ function connectSheet(raw){
   const url=(raw||'').trim();
   if(!/^https:\/\/script\.google\.com\/macros\/s\/[^\s]+\/exec/.test(url)){ setMsg('웹 앱 주소(.../exec)를 붙여 넣어 주세요.'); return; }
   const prev=state.url;
-  const changed=(url!==prev);
+  const changed=(!fbMode() && url!==prev);
   state.url=url; setSync('busy'); setMsg('연결 확인 중…');
   api('ping').then(p=>{
     if(!p||p.ok!==true) throw new Error((p&&p.error)||'연결 확인에 실패했어요.');
@@ -3696,6 +3698,19 @@ function connectSheet(raw){
       calsMeta.known=[]; saveCalsMeta(); saveSyncState(); }
     noteBackendVersion(p.version);
     localStorage.setItem(LS.url,url);
+    if(fbMode()){
+      /* Firebase 모드: 일정의 본체는 Firestore가 맡고, 이 시트 주소는 `pickle-` 일정을 당겨오는 데 씁니다.
+         state.url은 비워 둡니다 — 예전 시트 동기화가 Firestore 일정을 덮어쓰지 않도록. */
+      state.url='';
+      fbRememberSheet(url);
+      fbSaveSheetCfg();              // 폰 홈 화면 앱처럼 #s= 없는 기기가 클라우드 설정에서 이어받도록
+      fbInboxAt=0;
+      fbPullSheetInbox(true);
+      persistLocal(); setSync('on'); setStatus('연결됨'); setSyncInfo(); fbRender();
+      setMsg('연결됐습니다 · 백엔드 '+(p.version||'?')+' — 이 시트의 「피클」 일정을 가져옵니다.');
+      toast('「피클」 시트 주소를 저장했어요');
+      return;
+    }
     return kFlushProfile().then(kFlush).then(()=>refreshFromRemote({force:true})).then(res=>{
       if(res && res.error) throw new Error(res.error);
       persistLocal(); setSync('on'); setStatus('연결됨'); startAutoSync();
@@ -5317,7 +5332,7 @@ const FB = {
   got:{events:false,cals:false,kids:false,profile:false},
   known:{events:new Map(),cals:new Map(),kids:new Map(),profile:null},
   dirty:new Set(), pendingDel:{}, unsubs:[], timer:null, gotTimer:null,
-  gateHidden:false, sheetUrl:'', tries:0, lastOk:0, authUnsub:null, writeErr:'',
+  gateHidden:false, sheetUrl:'', tries:0, lastOk:0, authUnsub:null, writeErr:'', metaReady:false,
   lastToast:'', lastToastAt:0
 };
 let fbSeen={project:'',events:[],cals:[],kids:[]};
@@ -5506,6 +5521,7 @@ function fbRefFor(col,id){
   if(col==='events') return id?F.doc(db,'users',u,'events',id):F.collection(db,'users',u,'events');
   if(col==='cals')   return id?F.doc(db,'users',u,'calendars',id):F.collection(db,'users',u,'calendars');
   if(col==='kids')   return id?F.doc(db,'users',u,'kidsEvents',id):F.collection(db,'users',u,'kidsEvents');
+  if(col==='meta')   return id?F.doc(db,'users',u,'meta',id):F.collection(db,'users',u,'meta');
   return F.doc(db,'users',u,'kidsProfile','main');
 }
 
@@ -5543,7 +5559,7 @@ function fbOnAuth(u){
     const changed=(FB.uid!==u.uid);
     FB.user=u; FB.uid=u.uid; FB.err=''; FB.status='connecting'; FB.gateHidden=false;
     if(changed){
-      FB.seeded=false; FB.tries=0; FB.serverSeen=false;
+      FB.seeded=false; FB.tries=0; FB.serverSeen=false; FB.metaReady=false;
       FB.known={events:new Map(),cals:new Map(),kids:new Map(),profile:null};
       FB.dirty=new Set(); FB.pendingDel={};
     }
@@ -5771,12 +5787,66 @@ function fbFirstCheck(){
     if(FB.tries++<40) setTimeout(fbFirstCheck,500);
     return;
   }
+  if(!FB.metaReady){
+    /* 폰 홈 화면 아이콘(start_url "./")처럼 #s= 없이 열려 이 기기에 시트 주소가 없을 때,
+       클라우드 설정 문서(users/{uid}/meta/config)에서 한 번 받아 옵니다. */
+    FB.metaReady=true;
+    fbLoadSheetCfg().then(function(){ fbFirstCheck(); });
+    return;
+  }
   if(window.LoadGate) LoadGate.done();
   if(!FB.seeded){
     FB.seeded=true;
     fbMirror();                     // 이 브라우저에만 있던 일정·캘린더·육아 데이터를 id 기준으로 병합
-    fbPullSheetInbox();             // 시트 Inbox(피클 추천 일정)가 있으면 Firebase로 자동 흡수
+    fbPullSheetInbox(true);         // 시트 Inbox(피클 추천 일정)가 있으면 Firebase로 자동 흡수
   }
+}
+/* ------------------------------------------------- 시트 주소 기억(클라우드 공유)
+   · 이 기기에 시트 주소가 없으면(#s= 없이 연 폰 홈 화면 앱 등) Firestore
+     users/{uid}/meta/config 문서에서 받아 와 localStorage·설정칸을 채웁니다.
+   · 반대로 주소를 아는 기기가 로그인하면 같은 문서에 남겨, 다음 기기가 이어받게 합니다. */
+function fbSheetUrlOk(url){ return /^https:\/\/script\.google\.com\/macros\/s\/\S+\/exec/.test(String(url||'')); }
+function fbRememberSheet(url){
+  url=String(url||'').trim();
+  if(!fbSheetUrlOk(url)) return false;
+  FB.sheetUrl=url;
+  try{ localStorage.setItem(LS.url,url); }catch(e){}
+  const el=$('#setUrl'); if(el && el.value!==url) el.value=url;
+  return true;
+}
+function fbSheetCfgRef(){
+  return FB.mod.fs.doc(FB.db,'users',FB.uid,'meta','config');
+}
+/** 응답이 없을 때(firebase가 꺼져 있거나 오프라인) 화면이 멈추지 않도록 시간을 제한합니다. */
+function fbRace(p,ms,fallback){
+  return Promise.race([
+    Promise.resolve(p).catch(function(){ return fallback; }),
+    new Promise(function(r){ setTimeout(function(){ r(fallback); },ms||6000); })
+  ]);
+}
+/** 이 기기가 아는 시트 주소를 클라우드 설정에 남깁니다(다른 기기가 이어받도록). */
+function fbSaveSheetCfg(){
+  if(!fbMode()||!FB.user||!FB.mod||!FB.sheetUrl) return Promise.resolve(false);
+  let p;
+  try{ p=FB.mod.fs.setDoc(fbSheetCfgRef(),{sheetUrl:FB.sheetUrl,updatedAt:new Date().toISOString()},{merge:true}); }
+  catch(e){ p=Promise.reject(e); }
+  return fbRace(Promise.resolve(p).then(function(){ return true; }),8000,false);
+}
+/** 클라우드 설정에서 시트 주소를 받아옵니다(이 기기에 없을 때만). */
+function fbLoadSheetCfg(){
+  if(!fbMode()||!FB.user||!FB.mod) return Promise.resolve(false);
+  if(FB.sheetUrl){ fbSaveSheetCfg(); return Promise.resolve(true); }
+  let p;
+  try{ p=FB.mod.fs.getDoc(fbSheetCfgRef()); }
+  catch(e){ p=Promise.reject(e); }
+  return fbRace(Promise.resolve(p).then(function(snap){
+    if(!snap) return false;
+    const has=(typeof snap.exists==='function')?snap.exists():!!snap.exists;
+    const d=has?snap.data():null;
+    const url=String((d&&d.sheetUrl)||'').trim();
+    if(!fbSheetUrlOk(url)) return false;
+    return fbRememberSheet(url);
+  }),6000,false);
 }
 let fbInboxAt=0;
 /** 「피클」 캘린더를 찾고, 없으면 만들어 이 기기·클라우드에 저장한 뒤 돌려줍니다.
@@ -5793,11 +5863,13 @@ function fbPickleCal(){
   return c;
 }
 /** 시트 Inbox(다른 피클이 `pickle-` 로 넣어 둔 일정)를 읽어 앱의 「피클」 캘린더로 옮깁니다. */
-function fbPullSheetInbox(){
+function fbPullSheetInbox(force){
   if(!fbMode()||!FB.user||!FB.seeded||!FB.sheetUrl) return;
   if(!state.cals.length) return;               // 캘린더 목록을 아직 못 받았으면 다음 기회에
   const now=Date.now();
-  if(now-fbInboxAt<45000) return;
+  /* 화면 복귀·1분 주기 확인은 45초에 한 번만, 동기화 버튼·시트 주소 저장처럼
+     사용자가 직접 시작한 경우(force)는 바로 읽습니다. */
+  if(force!==true && now-fbInboxAt<45000) return;
   fbInboxAt=now;
   let doneMap={};
   try{ doneMap=JSON.parse(localStorage.getItem('pcal.inbox.done')||'{}')||{}; }catch(e){}
@@ -5844,7 +5916,7 @@ function fbPullSheetInbox(){
     imported.reduce(function(p,id){
       return p.then(function(){ return apiGet('deleteEvent',{id:id},FB.sheetUrl); }).catch(function(){});
     },Promise.resolve());
-  }).catch(function(){});
+  }).catch(function(){ fbInboxAt=0; });   // 실패(오프라인 등)하면 다음 기회에 바로 다시 시도
 }
 
 /* --------------------------------------------------------- 보내기 (바뀐 것만) */
@@ -6017,6 +6089,7 @@ function fbRenderSettings(){
     }else{
       const t=FB.lastOk?new Date(FB.lastOk):null;
       s='연결됨 · 실시간 동기화 중 · '+fbStr(FB.user.email||FB.uid)+' · 일정 '+state.events.length+'개 · 육아 일정 '+kidData.events.length+'개'
+        +(FB.sheetUrl?' · 피클 시트 연결됨':' · 피클 시트 주소 없음')
         +(t?' · 마지막 반영 '+pad(t.getHours())+':'+pad(t.getMinutes()):'')
         +((FB.writeErr||FB.err)?' — '+(FB.writeErr||FB.err):'');
       if(navigator.onLine===false) s='오프라인 — 이 기기에 저장하고 있고, 연결되면 자동으로 올립니다.';
@@ -6024,8 +6097,13 @@ function fbRenderSettings(){
     info.textContent=s;
   }
   const note=$('#setSheetNote'); if(note) note.hidden=!fbMode();
-  ['setUrl','setConnect','setRefresh','setUpload','setPushLocal','setDisconnect','setCopyLink'].forEach(function(id){
+  /* Firebase 모드에서도 시트 주소(setUrl·setConnect)와 새로 고침(setRefresh → fbManual)은
+     「피클」 일정을 당겨오는 데 쓰이므로 열어 둡니다. */
+  ['setUpload','setPushLocal','setDisconnect','setCopyLink'].forEach(function(id){
     const el=$('#'+id); if(el) el.disabled=fbMode();
+  });
+  ['setUrl','setConnect','setRefresh'].forEach(function(id){
+    const el=$('#'+id); if(el) el.disabled=false;
   });
   const lb=$('#fbLoginBtn'), ob=$('#fbLogoutBtn'), off=$('#fbOff');
   if(lb){ lb.hidden=!fbMode()||!!FB.user; }
@@ -6049,7 +6127,7 @@ function fbSaveFromInput(){
   fbFillConfig();
   fbTeardown();
   if(before!==JSON.stringify(res.cfg)) fbDestroyApp();
-  FB.seeded=false; FB.tries=0;
+  FB.seeded=false; FB.tries=0; FB.metaReady=false;
   FB.known={events:new Map(),cals:new Map(),kids:new Map(),profile:null};
   fbBoot();
   toast('Firebase 설정을 저장했어요');
@@ -6136,6 +6214,10 @@ function fbManual(){
   if(!FB.mod){ fbBoot(); return; }
   FB.status='connecting'; fbRender();
   fbMirror();
+  /* 동기화 버튼: 시트 주소가 이 기기에 없으면 클라우드 설정에서 받아 온 뒤 바로 당겨옵니다. */
+  (FB.sheetUrl?Promise.resolve(true):fbLoadSheetCfg()).then(function(){
+    fbPullSheetInbox(true);
+  });
   setTimeout(function(){
     if(FB.status==='connecting'){ FB.status=navigator.onLine===false?'offline':'on'; fbRender(); }
     toast(navigator.onLine===false?'오프라인 — 연결되면 자동으로 올라갑니다':'실시간으로 맞춰지고 있어요');

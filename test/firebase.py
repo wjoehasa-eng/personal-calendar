@@ -204,6 +204,14 @@ export function persistentLocalCache(){ return {}; }
 export function persistentMultipleTabManager(){ return {}; }
 export function collection(db,...p){ return {kind:'col',path:p.join('/')}; }
 export function doc(db,...p){ return {kind:'doc',path:p.join('/')}; }
+export function getDoc(ref){
+  return fetch(BASE+'/dump').then(function(r){ return r.json(); }).then(function(res){
+    const all=(res&&res.docs)||{};
+    const cur=all[ref.path];
+    return {exists:function(){ return cur!==undefined; }, data:function(){ return cur; },
+            metadata:{fromCache:false}};
+  });
+}
 export function setDoc(ref,data){
   return fetch(BASE+'/doc?path='+encodeURIComponent(ref.path),
     {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:data})})
@@ -631,6 +639,9 @@ with sync_playwright() as pw:
         # 시간 그리드에서 만든 일정은 종일이 아님
         p1.click('#viewTabs [data-viewtab="day"]')
         p1.wait_for_timeout(500)
+        # 일간 보기는 오전 7시쯤으로 스크롤되어 열립니다 — 칸 안의 빈 시각대를 누르기 위해 맨 위로 되돌립니다.
+        p1.evaluate("(()=>{const s=document.querySelector('#viewTime .tv-scrollwrap'); if(s) s.scrollTop=0;})()")
+        p1.wait_for_timeout(250)
         col = p1.locator("#tvInner .tday").first
         box = col.bounding_box()
         p1.mouse.click(box["x"] + box["width"] / 2, box["y"] + 200)

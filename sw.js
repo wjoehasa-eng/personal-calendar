@@ -1,4 +1,4 @@
-const CACHE_NAME = 'personal-calendar-v41';
+const CACHE_NAME = 'personal-calendar-v42';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {

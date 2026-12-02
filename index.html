@@ -3110,12 +3110,46 @@ function mRepSync(){
     count:(r.endType==='count')?r.count:0};
   $('#mRepeatHint').textContent='반복: '+ruleTextOfRule(disp)+'  ·  '+rruleBuild(r);
 }
+/* '모든 일정' 수정에서 원래 시리즈의 날짜를 지킵니다.
+   회차(occDate, 예: 12월 4일)를 열어 고치면 모달의 날짜가 그 회차 날짜로 채워지므로,
+   사용자가 날짜를 바꾸지 않았으면(delta === 0) 원래 시작일·다일 기간을 그대로 두고
+   시간(종일·시작·끝)만 반영합니다. 날짜를 직접 바꿨으면 바뀐 일수(delta)만큼만 시리즈 전체를 옮깁니다. */
+function keepSeriesDatesForAll(series, form, occDate){
+  if(!series||!form||!occDate) return form;
+  const sAllDay=!!series.allDay;
+  const sd=startOfDay(sAllDay?parseYMD(series.start):parseDT(series.start));
+  if(isNaN(sd.getTime())) return form;
+  const edRaw=sAllDay?parseYMD(series.end||series.start):parseDT(series.end||series.start);
+  const ed=startOfDay(isNaN(edRaw.getTime())?sd:edRaw);
+  const span=Math.max(1,daysBetween(sd,ed)+1);
+  const fRaw=form.allDay?parseYMD(form.start):parseDT(form.start);
+  const formSd=startOfDay(isNaN(fRaw.getTime())?parseYMD(occDate):fRaw);
+  const delta=daysBetween(parseYMD(occDate),formSd);
+  /* 음력 반복은 해마다 양력 날짜가 달라지므로 원래 음력 날짜와 시작일을 그대로 둡니다. */
+  if(form.lunar&&series.lunar){
+    if(series.lunarMonth&&series.lunarDay){
+      form.lunarMonth=series.lunarMonth; form.lunarDay=series.lunarDay;
+      form.allDay=true; form.start=series.start; form.end=series.end;
+    }
+    return form;
+  }
+  /* 반복 종류(음력↔양력)를 바꿨으면 모달에서 고른 날짜를 그대로 씁니다. */
+  if(!!form.lunar!==!!series.lunar) return form;
+  const st=form.allDay?'':(String(form.start).split('T')[1]||'09:00');
+  const en=form.allDay?'':(String(form.end||form.start).split('T')[1]||st);
+  const d0=addDays(sd,delta), d1=addDays(d0,span-1);
+  form.start=form.allDay?YMD(d0):YMD(d0)+'T'+st;
+  form.end=form.allDay?YMD(d1):YMD(d1)+'T'+(en||st);
+  return form;
+}
 /* 반복 일정 수정·삭제 범위(구글 캘린더와 같음) */
 function applyEditScope(series, form, occDate, scope){
   const now=new Date().toISOString();
   const first=firstOccDate(series);
   if(scope==='all' || (scope==='following' && occDate===first)){
     form.id=series.id; form.updatedAt=now;
+    /* 회차를 열어 고친 경우 이전 회차(원래 시작일)가 사라지지 않도록 날짜를 지킵니다. */
+    keepSeriesDatesForAll(series, form, occDate);
     upsertEvent(form); return;
   }
   const base=JSON.parse(JSON.stringify(series));
@@ -4609,7 +4643,7 @@ function kSaveModal(){
   const ev={
     id:d.id||uid(), title:title,
     childIds:childIds.length?childIds:kidData.children.map(function(c){ return c.id; }),
-    cat:$('#kCat').value||'etc', color:d.color||'', done:!!d.done, date:date, endDate:endDate, allDay:allDay,
+    cat:$('#kCat').value||'etc', color:d.color||'', done:!!d.done, doneDates:(d.doneDates||[]).slice(), date:date, endDate:endDate, allDay:allDay,
     start:start, end:end,
     place:$('#kPlace').value.trim(), memo:$('#kMemo').value.trim(),
     supplies:(d.supplies||[]).slice(), rrule:rrule, exdates:(d.exdates||[]).slice(),
@@ -4645,11 +4679,29 @@ function kFirstOcc(ev){
   }
   return ev.date;
 }
+/* '모든 일정' 수정에서 원래 시리즈의 날짜를 지킵니다(캘린더 탭과 같은 규칙).
+   회차(occDate)를 열어 고치면 form.date 가 그 회차 날짜이므로, 날짜를 바꾸지 않았으면(delta === 0)
+   원래 시작일·다일 기간을 그대로 두고 시간·메모·제목·장소·색·준비물·반복만 반영합니다. */
+function kKeepSeriesDatesForAll(series, form, occDate){
+  if(!series||!form||!occDate) return form;
+  const delta=kDiff(occDate, form.date||occDate);
+  if(delta===0){
+    form.date=series.date;
+    form.endDate=series.endDate||'';
+  } else {
+    form.date=kAdd(series.date, delta);
+    form.endDate=series.endDate?kAdd(series.endDate, delta):'';
+  }
+  return form;
+}
 function kApplyEditScope(series, form, occDate, scope){
   const now=new Date().toISOString();
   const first=kFirstOcc(series);
   if(scope==='all' || (scope==='following'&&occDate===first)){
-    form.id=series.id; form.updatedAt=now; kUpsert(form); return;
+    form.id=series.id; form.updatedAt=now;
+    /* 회차를 열어 고친 경우 이전 회차(원래 시작일)가 사라지지 않도록 날짜를 지킵니다. */
+    kKeepSeriesDatesForAll(series, form, occDate);
+    kUpsert(form); return;
   }
   const base=JSON.parse(JSON.stringify(series));
   base.updatedAt=now;

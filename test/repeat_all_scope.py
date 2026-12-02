@@ -30,7 +30,7 @@ threading.Thread(target=httpd.serve_forever, daemon=True).start()
 
 from playwright.sync_api import sync_playwright
 
-BASE = f"http://127.0.0.1:{PORT}/index.html"
+BASE = os.environ.get("PCAL_BASE") or f"http://127.0.0.1:{PORT}/index.html"   # 배포본 검증: PCAL_BASE=https://.../index.html
 
 CALS = [
     {"id": "personal", "name": "개인", "color": "#039be5", "visible": True, "order": 0},

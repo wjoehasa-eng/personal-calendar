@@ -864,6 +864,96 @@ body.tab-kids .sidebar{display:none}
 .fbsec .row{gap:6px;flex-wrap:wrap}
 .badge.g{background:#e6f4ea;color:#137333}
 .badge.warn{background:#fef7e0;color:#b06000}
+
+/* ============================================================ 상단 고정 공지사항
+   날짜와 관계없이 캘린더 위에 늘 떠 있는 줄입니다. 보기(월·주·일·일정)를 바꾸거나
+   스크롤해도 그대로 있고, 공지가 없을 때는 「+ 공지」 버튼 하나만 남습니다. */
+.notices{
+  flex:0 0 auto; display:flex; align-items:center; gap:6px;
+  padding:6px 14px 6px 8px; border-bottom:1px solid var(--line);
+  background:#fff; z-index:6; min-height:38px;
+}
+.notices.nb-empty{min-height:34px; padding-top:3px; padding-bottom:3px}
+.nb-pin{font-size:13px;line-height:1;flex:0 0 auto;opacity:.85;padding:0 2px}
+.notices.nb-empty .nb-pin{opacity:.4}
+.nb-chips{flex:1 1 auto;display:flex;align-items:center;gap:6px;min-width:0;overflow-x:auto;overflow-y:hidden;padding:1px 0;scrollbar-width:thin}
+.nb-chips::-webkit-scrollbar{height:6px}
+.nb-chip{
+  display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;max-width:360px;
+  border:1px solid var(--line); border-left:3px solid var(--nc,#1a73e8);
+  background:#fff; border-radius:8px; padding:0 2px 0 8px; height:28px;
+}
+.nb-chip:hover{background:var(--hover);border-color:var(--line2);border-left-color:var(--nc,#1a73e8)}
+.nb-txt{display:inline-flex;align-items:baseline;gap:6px;min-width:0;max-width:300px;font-size:12.5px;color:#202124;padding:0;text-align:left}
+.nb-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.nb-m{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:11.5px;max-width:132px;font-weight:400}
+.nb-done{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#80868b;flex:0 0 auto}
+.nb-done svg{width:14px;height:14px;fill:currentColor}
+.nb-done:hover{background:#e6f4ea;color:#137333}
+.nb-btn{flex:0 0 auto;height:28px;padding:0 10px;border-radius:14px;font-size:12px;font-weight:600;color:var(--blue);white-space:nowrap}
+.nb-btn:hover{background:var(--sel)}
+.nb-btn.nb-sub{color:#5f6368;font-weight:500}
+.nb-btn.nb-sub:hover{background:var(--hover)}
+
+/* 공지 편집·관리 창 */
+#noticeModal .modal-card,#noticeList .modal-card{max-width:440px}
+/* 공지 관리 창 위에서 삭제를 물을 때 확인 창이 가려지지 않게 */
+#confirm,#scope{z-index:260}
+.nfield{display:flex;flex-direction:column;gap:6px;margin:2px 0 14px}
+.nfield label{font-size:12px;font-weight:600;color:#5f6368}
+.nfield input[type=text],.nfield textarea{
+  width:100%;border:1px solid var(--line2);border-radius:10px;padding:10px 12px;font-size:14px;background:#fff;
+}
+.nfield textarea{min-height:82px;resize:vertical;font-size:13px;line-height:1.5}
+.nfield input[type=text]:focus,.nfield textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--sel)}
+.nswatches{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.nswatch{width:26px;height:26px;border-radius:50%;border:2px solid transparent;position:relative}
+.nswatch.auto{width:auto;padding:0 10px;height:26px;border-radius:13px;background:var(--chip);color:#3c4043;font-size:11.5px;font-weight:600}
+.nswatch.on{border-color:#202124;box-shadow:0 0 0 2px #fff inset}
+.nswatch i{position:absolute;inset:0;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-style:normal}
+.nlist{display:flex;flex-direction:column;gap:8px;max-height:56vh;overflow-y:auto;padding:2px}
+.nlist h3{font-size:11.5px;font-weight:700;color:#5f6368;margin:8px 2px 2px;letter-spacing:.2px}
+.nlist h3:first-child{margin-top:0}
+.nrow{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-left:3px solid var(--nc,#1a73e8);border-radius:10px;padding:8px 10px;min-width:0}
+.nrow.rel{border-left-color:#dadce0;background:#fafafa}
+.nrow .nmain{flex:1 1 auto;min-width:0}
+.nrow .nt{font-size:13px;font-weight:500;color:#202124;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nrow.rel .nt{color:#80868b;text-decoration:line-through}
+.nrow .nm{font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px}
+.nrow .nacts{display:flex;gap:2px;flex:0 0 auto}
+.nrow .nacts button{height:26px;padding:0 8px;border-radius:8px;font-size:11.5px;font-weight:600;color:var(--blue)}
+.nrow .nacts button:hover{background:var(--sel)}
+.nrow .nacts button.del{color:#b3261e}
+.nrow .nacts button.del:hover{background:#fce8e6}
+.nlist .nempty{font-size:12.5px;color:var(--muted);padding:10px 2px}
+
+/* 실행 취소가 붙은 알림 */
+#toastAction{
+  position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:#323232;color:#fff;font-size:13px;
+  padding:7px 8px 7px 16px;border-radius:8px;box-shadow:var(--shadow-2);opacity:0;pointer-events:none;
+  transition:opacity .18s,transform .18s;z-index:300;max-width:calc(100vw - 24px);
+  display:flex;align-items:center;gap:10px;
+}
+#toastAction.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#toastAction span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#toastAction button{color:#8ab4f8;font-weight:600;font-size:13px;padding:6px 10px;border-radius:6px;flex:0 0 auto}
+#toastAction button:hover{background:rgba(255,255,255,.12)}
+@media (max-width:768px){
+  .notices{padding:5px 8px 5px 6px;min-height:34px;gap:4px}
+  /* 폰에서는 공지 칩이 남는 폭을 나눠 쓰고, 길면 말줄임 — 가로 스크롤 막대가 보이지 않게 */
+  .nb-chips{gap:5px;scrollbar-width:none}
+  .nb-chips::-webkit-scrollbar{display:none;height:0}
+  .nb-chip{max-width:none;height:26px;flex:1 1 auto;min-width:0;padding-right:0}
+  .nb-txt{max-width:none;flex:1 1 auto;min-width:0}
+  .nb-t{flex:0 1 auto;min-width:0}
+  .nb-m{display:none}
+  .nb-btn{padding:0 7px}
+  #toastAction{bottom:calc(74px + env(safe-area-inset-bottom,0px))}
+  .nlist{max-height:50vh}
+  /* 폰에서는 modal-foot 의 spacer 가 숨겨지므로 버튼을 오른쪽(관리 창은 양끝)에 붙입니다 */
+  #noticeModal .modal-foot{justify-content:flex-end}
+  #noticeList .modal-foot{justify-content:space-between}
+}
 @media (prefers-color-scheme:dark){
   #fbGate{background:#17171C}
   .fbg-card{background:#202027;color:#F2F4F6;box-shadow:none}
@@ -956,6 +1046,9 @@ body.tab-kids .sidebar{display:none}
     </aside>
 
     <main class="main" id="main">
+      <!-- 날짜와 관계없는 상단 고정 공지사항 (캘린더 탭에서 늘 보입니다) -->
+      <div class="notices nb-empty" id="noticeBar" hidden aria-label="공지사항"></div>
+
       <!-- 육아 필터 바 -->
       <div class="kidsbar" id="kidsBar" hidden></div>
 
@@ -1395,6 +1488,56 @@ body.tab-kids .sidebar{display:none}
 </div>
 
 <div id="toast"></div>
+<div id="toastAction" role="status" aria-live="polite" hidden><span id="taMsg"></span><button type="button" id="taBtn">실행 취소</button></div>
+
+<!-- 공지 편집 -->
+<div class="modal" id="noticeModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="nHead">
+    <div class="modal-head">
+      <button class="icon-btn" id="nClose" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+      <h2 id="nHead">공지 추가</h2>
+    </div>
+    <div class="modal-body">
+      <div class="nfield">
+        <label for="nTitle">공지 내용</label>
+        <input type="text" id="nTitle" placeholder="예: 12월 5일 학부모 상담 주간" maxlength="120" autocomplete="off">
+      </div>
+      <div class="nfield">
+        <label for="nMemo">자세히 (선택)</label>
+        <textarea id="nMemo" placeholder="준비물·연락처·주의할 점을 적어 두세요" maxlength="600"></textarea>
+      </div>
+      <div class="nfield">
+        <label>색</label>
+        <div class="nswatches" id="nColors"></div>
+      </div>
+      <div class="hint">날짜와 상관없이 캘린더 위에 계속 떠 있습니다. 일이 끝나면 공지 옆 <b>✓</b>로 해제하면 사라지고, <b>관리</b>에서 되살릴 수 있어요.</div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn danger-text" id="nDelete" hidden>삭제</button>
+      <span class="spacer"></span>
+      <button class="btn text" id="nCancel">취소</button>
+      <button class="btn primary" id="nSave">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 공지 관리(해제된 공지 되살리기·완전 삭제) -->
+<div class="modal" id="noticeList" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="nlHead">
+    <div class="modal-head">
+      <button class="icon-btn" id="nlClose" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+      <h2 id="nlHead">공지 관리</h2>
+    </div>
+    <div class="modal-body">
+      <div class="nlist" id="noticeListBody"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn text" id="nlAdd">+ 공지</button>
+      <span class="spacer"></span>
+      <button class="btn primary" id="nlDone">완료</button>
+    </div>
+  </div>
+</div>
 
 <!-- Firebase 로그인 잠금 (설정만으로는 읽을 수 없고, Google 로그인을 통과해야 함) -->
 <div id="fbGate" hidden role="dialog" aria-modal="true" aria-labelledby="fbgTitle">
@@ -1668,13 +1811,14 @@ function stripPcalTag(text){ return String(text==null?'':text).replace(PCAL_TAG_
 function parsePcalTag(text){
   const m=String(text==null?'':text).match(PCAL_TAG_RE);
   if(!m) return null;
-  const out={color:'', done:false, rrule:'', exdates:[], keys:{color:false,done:false,rrule:false,exdates:false}, raw:m[1]};
+  const out={color:'', done:false, rrule:'', exdates:[], notice:false, keys:{color:false,done:false,rrule:false,exdates:false,notice:false}, raw:m[1]};
   const dec=v=>{ try{ return /%/.test(v)?decodeURIComponent(v):v; }catch(e){ return v; } };
   m[1].split(',').forEach(kv=>{
     const i=kv.indexOf('='); if(i<0) return;
     const k=kv.slice(0,i).trim().toLowerCase(), v=kv.slice(i+1).trim();
     if(k==='color'){ out.keys.color=true; out.color=/^#[0-9a-f]{6}$/i.test(v)?v.toLowerCase():''; }
     else if(k==='done'){ out.keys.done=true; out.done=(v==='1'||v.toLowerCase()==='true'||v.toLowerCase()==='y'); }
+    else if(k==='notice'){ out.keys.notice=true; out.notice=(v==='1'||v.toLowerCase()==='true'||v.toLowerCase()==='y'); }
     else if(k==='rrule'){
       out.keys.rrule=true;
       const rr=rruleParse(dec(v));
@@ -1696,6 +1840,9 @@ function pcalTagFor(ev, withState){
     if(ev.color) parts.push('color='+encTagVal(ev.color));
     if(ev.done) parts.push('done=1');
   }
+  /* 날짜 없는 상단 고정 공지는 시트에 실어도 다른 일정이 되지 않도록 표식을 꼭 붙입니다.
+     (전용 열을 만들 수 없어 재배포 없이 메모 태그로만 오갑니다.) */
+  if(ev.notice) parts.push('notice=1');
   if(needsRuleTag(ev)) parts.push('rrule='+encTagVal(evRuleStr(ev)));
   const ex=evExdates(ev);
   if(ex.length) parts.push('exdates='+encTagVal(ex.join(',')));
@@ -1737,6 +1884,8 @@ function evFromSheet(r){
   if(!out.rrule) out.rrule='';
   if(tag && tag.keys.exdates) out.exdates=tag.exdates.slice();
   else if(!Array.isArray(out.exdates)) out.exdates=[];
+  /* 상단 고정 공지 표식 — 어떤 백엔드에서도 메모 태그로만 오갑니다. */
+  if(tag && tag.keys.notice && tag.notice) out.notice=true; else delete out.notice;
   /* 화면·저장소·시트로 되돌아가는 값에 표식이 섞이지 않게 감춥니다. */
   if(tag) Object.defineProperty(out,'__tag',{value:tag, enumerable:false, configurable:true});
   return out;
@@ -1955,7 +2104,7 @@ async function flushPending(){
 function sigOf(list){
   /* 수정시각이 같아도 색·완료·반복 규칙·메모가 바뀌면 화면을 다시 그려야 합니다. */
   return list.map(e=>[String(e.id), String(e.updatedAt||''), String(e.color||''), e.done?'1':'0',
-    String(e.rrule||''), (Array.isArray(e.exdates)?e.exdates.join(','):''), String(e.memo||'')].join('@')).sort().join('|');
+    e.notice?'N':'', String(e.rrule||''), (Array.isArray(e.exdates)?e.exdates.join(','):''), String(e.memo||'')].join('@')).sort().join('|');
 }
 
 /** 시트에서 읽은 내용을 이 브라우저에 반영합니다. */
@@ -2008,6 +2157,7 @@ function applyRemote(d){
           const merged=Object.assign({},r,{rrule:evRuleStr(local), exdates:evExdates(local)});
           if(merged.color===undefined) merged.color=local.color||'';
           if(merged.done===undefined) merged.done=!!local.done;
+          if(local.notice) merged.notice=true;
           if(merged.rrule||merged.exdates.length) seedTag(id, merged, false);
           out.push(merged); return;
         }
@@ -2016,12 +2166,14 @@ function applyRemote(d){
           const merged=Object.assign({},r);
           if(merged.color===undefined) merged.color=local.color||'';
           if(merged.done===undefined) merged.done=!!local.done;
+          if(local.notice) merged.notice=true;
           out.push(merged); return;
         }
       } else if(!r.__tag && !remoteNewer){
         /* 시트에 아직 태그가 없는 일정(이 기능 전에 저장된 것) → 이 기기의 색·완료·반복 규칙을 지키고,
            같은 값을 태그로 실어 시트에도 올려 둡니다(그래야 다른 기기에도 따라갑니다). */
         const merged=Object.assign({},r,{color:local.color||'', done:!!local.done, rrule:evRuleStr(local), exdates:evExdates(local)});
+        if(local.notice) merged.notice=true;
         if(hasTagPayload(merged)) seedTag(id, merged, false);
         out.push(merged); return;
       }
@@ -2376,6 +2528,8 @@ function occList(rangeStart, rangeEnd, opts){
   const rs=startOfDay(rangeStart), re=startOfDay(rangeEnd);
   const out=[];
   state.events.forEach(ev=>{
+    /* 날짜 없는 상단 고정 공지는 달력 그리드에 그리지 않습니다(위 공지 줄이 따로 보여 줍니다). */
+    if(ev.notice) return;
     const cal=calById(ev.calId);
     if(cal && cal.visible===false && !opts.includeHidden) return;
     if(ev.lunar && ev.lunarMonth && ev.lunarDay){
@@ -2778,6 +2932,168 @@ function renderSchedule(){
   $('#sch').innerHTML=html;
 }
 
+/* ------------------------------------------------------------ 상단 고정 공지사항
+   날짜와 상관없이 캘린더 위에 늘 떠 있는 글입니다.
+   · 일정(state.events)과 같은 그릇에 `notice:true` 로 담아 Firebase·비공개 시트·JSON 백업을
+     그대로 탑니다(시트에는 `[[pcal:notice=1]]` 메모 태그로 실려 재배포 없이 동기화).
+   · 달력 그리드(월·주·일·일정·검색)에는 나오지 않습니다(occList 에서 건너뜀).
+   · ✓ 해제하면 done=true 가 되어 목록에서 사라지고, 관리에서 되살리거나 완전 삭제합니다.
+   -------------------------------------------------------------------------------------- */
+const NOTICE_COLORS=['#d50000','#f6bf26','#0b8043','#8e24aa','#f4511e','#616161'];
+let noticeEdit=null, noticeColor='', taTimer=null, taAction=null;
+
+function noticeAll(){ return state.events.filter(e=>e && e.notice); }
+function noticeActive(){ return noticeAll().filter(e=>!e.done).sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||''))); }
+function noticeReleased(){ return noticeAll().filter(e=>e.done).sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||''))); }
+function noticeColorOf(ev){ return /^#[0-9a-f]{6}$/i.test(String((ev&&ev.color)||''))? ev.color : '#1a73e8'; }
+function noticeWhen(ev){
+  const t=Date.parse(String((ev&&ev.updatedAt)||''));
+  if(isNaN(t)) return '';
+  const d=new Date(t);
+  return (d.getMonth()+1)+'. '+d.getDate()+'.';
+}
+
+function renderNotices(){
+  const bar=$('#noticeBar'); if(!bar) return;
+  const on=(state.tab==='cal');
+  bar.hidden=!on;
+  if(!on) return;
+  const act=noticeActive();
+  bar.classList.toggle('nb-empty', act.length===0);
+  let h='<span class="nb-pin" aria-hidden="true">📌</span>';
+  if(act.length) h+='<div class="nb-chips">';
+  act.forEach(ev=>{
+    const tip=(ev.title||'')+(ev.memo?' · '+ev.memo:'')+' — 눌러서 고치기';
+    h+='<div class="nb-chip" style="--nc:'+esc(noticeColorOf(ev))+'" data-nchip="'+esc(ev.id)+'">'
+      +'<button type="button" class="nb-txt" data-notice-open="'+esc(ev.id)+'" title="'+esc(tip)+'">'
+      +'<span class="nb-t">'+esc(ev.title||'(제목 없음)')+'</span>'
+      +(ev.memo?'<span class="nb-m">'+esc(ev.memo)+'</span>':'')+'</button>'
+      +'<button type="button" class="nb-done" data-notice-release="'+esc(ev.id)+'" aria-label="공지 해제" title="해제하면 이 줄에서 사라져요">'
+      +'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg></button></div>';
+  });
+  if(act.length) h+='</div>';
+  h+='<button type="button" class="nb-btn" data-notice-new="1" title="새 공지 추가">+ 공지</button>';
+  if(noticeAll().length) h+='<button type="button" class="nb-btn nb-sub" data-notice-manage="1" title="공지 관리(해제한 공지 되살리기)">관리</button>';
+  bar.innerHTML=h;
+}
+
+function renderNoticeSwatches(){
+  const wrap=$('#nColors'); if(!wrap) return;
+  let h='<button type="button" class="nswatch auto'+(String(noticeColor||'')===''?' on':'')+'" data-ncolor="">기본</button>';
+  NOTICE_COLORS.forEach(c=>{
+    h+='<button type="button" class="nswatch'+(String(noticeColor||'').toLowerCase()===c?' on':'')+'" data-ncolor="'+c+'" style="background:'+c+'" aria-label="색 '+c+'"></button>';
+  });
+  wrap.innerHTML=h;
+}
+function openNoticeEditor(id){
+  const ev=id? state.events.find(x=>x && x.notice && String(x.id)===String(id)) : null;
+  noticeEdit=ev||null;
+  noticeColor=ev? String(ev.color||'') : '';
+  $('#nHead').textContent=ev?'공지 고치기':'공지 추가';
+  $('#nTitle').value=ev? String(ev.title||'') : '';
+  $('#nMemo').value=ev? String(ev.memo||'') : '';
+  $('#nDelete').hidden=!ev;
+  renderNoticeSwatches();
+  show($('#noticeModal'));
+  setTimeout(()=>{ try{ $('#nTitle').focus(); }catch(e){} },30);
+}
+function closeNoticeEditor(){ hide($('#noticeModal')); noticeEdit=null; }
+
+function saveNotice(){
+  const title=$('#nTitle').value.trim();
+  if(!title){ toast('공지 내용을 적어 주세요'); try{ $('#nTitle').focus(); }catch(e){} return; }
+  const memo=$('#nMemo').value.trim();
+  const now=new Date().toISOString();
+  const ev = noticeEdit? Object.assign({},noticeEdit) : {
+    id:uid(), title:'', start:'', end:'', allDay:true, repeat:'none', rrule:'', exdates:[],
+    calId:'', location:'', memo:'', color:'', done:false, googleId:'', googleSentAt:'', updatedAt:''
+  };
+  const was=!!(noticeEdit && noticeEdit.done);
+  ev.notice=true; ev.title=title; ev.memo=memo; ev.color=noticeColor||''; ev.updatedAt=now;
+  if(was) ev.done=false;                    // 해제했던 공지를 고치면 다시 띄웁니다
+  noticeEdit=null;
+  hide($('#noticeModal'));
+  upsertEvent(ev);
+  refreshNoticeList();
+  toast('공지를 저장했어요');
+}
+
+function refreshNoticeList(){
+  const box=$('#noticeList');
+  if(box && !box.hidden) renderNoticeListBody();
+}
+function releaseNotice(id){
+  const ev=state.events.find(x=>x && x.notice && String(x.id)===String(id));
+  if(!ev) return;
+  ev.done=true; ev.updatedAt=new Date().toISOString();
+  persistLocal(); renderAll(); refreshNoticeList(); queueEvent(ev);
+  undoToast('공지를 해제했어요 — 목록에서 사라집니다','실행 취소',()=>restoreNotice(id,true));
+}
+function restoreNotice(id,quiet){
+  const ev=state.events.find(x=>x && x.notice && String(x.id)===String(id));
+  if(!ev) return;
+  ev.done=false; ev.updatedAt=new Date().toISOString();
+  persistLocal(); renderAll(); refreshNoticeList(); queueEvent(ev);
+  if(!quiet) toast('공지를 되살렸어요');
+}
+function deleteNotice(id){
+  const ev=state.events.find(x=>x && x.notice && String(x.id)===String(id));
+  if(!ev) return Promise.resolve(false);
+  return confirmDialog({
+    title:'공지 삭제',
+    body:'“'+(ev.title||'(제목 없음)')+'” 공지를 완전히 지울까요?\n해제한 공지라면 목록에서도 사라집니다.',
+    okText:'삭제', danger:true
+  }).then(ok=>{
+    if(!ok) return false;
+    state.events=state.events.filter(x=>String(x.id)!==String(id));
+    persistLocal(); renderAll(); refreshNoticeList(); queueDelete(id);
+    toast('공지를 지웠어요');
+    return true;
+  });
+}
+
+function renderNoticeListBody(){
+  const act=noticeActive(), rel=noticeReleased();
+  const row=(ev,released)=>{
+    const c=released? '#dadce0' : noticeColorOf(ev);
+    const sub=ev.memo? esc(ev.memo) : (released? ('해제 '+esc(noticeWhen(ev))) : '');
+    return '<div class="nrow'+(released?' rel':'')+'" style="--nc:'+esc(c)+'">'
+      +'<div class="nmain"><div class="nt">'+esc(ev.title||'(제목 없음)')+'</div>'
+      +(sub?'<div class="nm">'+sub+'</div>':'')+'</div>'
+      +'<div class="nacts">'
+      +(released
+        ? '<button type="button" data-nrestore="'+esc(ev.id)+'">되살리기</button><button type="button" class="del" data-ndel="'+esc(ev.id)+'">삭제</button>'
+        : '<button type="button" data-nedit="'+esc(ev.id)+'">고치기</button><button type="button" data-ndel="'+esc(ev.id)+'">삭제</button>')
+      +'</div></div>';
+  };
+  let h='<h3>떠 있는 공지 '+act.length+'</h3>';
+  h+= act.length? act.map(ev=>row(ev,false)).join('') : '<div class="nempty">아직 떠 있는 공지가 없어요. 「+ 공지 추가」로 만들어 보세요.</div>';
+  if(rel.length){
+    h+='<h3>해제한 공지 '+rel.length+'</h3>';
+    h+= rel.map(ev=>row(ev,true)).join('');
+  }
+  $('#noticeListBody').innerHTML=h;
+}
+function openNoticeList(){ renderNoticeListBody(); show($('#noticeList')); }
+
+function undoToast(msg,label,fn){
+  const box=$('#toastAction');
+  if(!box){ toast(msg); return; }
+  $('#taMsg').textContent=msg;
+  $('#taBtn').textContent=label||'실행 취소';
+  taAction=fn||null;
+  box.hidden=false; box.classList.add('show');
+  clearTimeout(taTimer);
+  taTimer=setTimeout(hideUndoToast,8000);
+}
+function hideUndoToast(){
+  const box=$('#toastAction'); if(!box) return;
+  clearTimeout(taTimer);
+  box.classList.remove('show');
+  taAction=null;
+  setTimeout(()=>{ if(box && !box.classList.contains('show')) box.hidden=true; },220);
+}
+
 /* ------------------------------------------------------------ 전체 렌더 */
 function renderAll(){
   const kids=(state.tab!=='cal');
@@ -2787,7 +3103,7 @@ function renderAll(){
   $('#viewTabs').hidden=kids;
   $('#viewStrip').hidden=kids;
   $('#searchbox').hidden=kids;
-  renderHeader(); renderCalList(); renderMini(); renderKidBar(); renderKidTopExpand();
+  renderHeader(); renderCalList(); renderMini(); renderKidBar(); renderKidTopExpand(); renderNotices();
   $$('#tabBar button').forEach(b=>b.classList.toggle('on',b.getAttribute('data-tab')===state.tab));
   $$('#viewKidHome,#viewKidWeek,#viewMonth,#viewTime,#viewSchedule').forEach(hide);
   if(state.tab==='kidHome'){ show($('#viewKidHome')); renderKidHome(); }
@@ -3712,7 +4028,8 @@ function openSettings(){
   setStatus(fbMode()?'쉼':(state.url?'연결됨':'로컬'));
   $('#setWeekStart').value=String(PREFS.weekStart);
   $('#setAppTitle').value=PREFS.appTitle||'내 캘린더';
-  $('#setVersion').textContent='내 캘린더 v2.0.0 · 일정 '+state.events.length+'개 · 캘린더 '+state.cals.length+'개 · 육아 일정 '+kidData.events.length+'개'+(fbMode()?' · Firebase 실시간 동기화':'');
+  const nCnt=noticeAll().length;
+  $('#setVersion').textContent='내 캘린더 v2.0.0 · 일정 '+state.events.length+'개'+(nCnt?' · 공지 '+nCnt+'개':'')+' · 캘린더 '+state.cals.length+'개 · 육아 일정 '+kidData.events.length+'개'+(fbMode()?' · Firebase 실시간 동기화':'');
   fbFillConfig();
   renderKidsSettings();
   setMsg(''); setSyncInfo();
@@ -5003,6 +5320,40 @@ function bind(){
   $('#createBtn').addEventListener('click',()=>{ closeDrawer(); openModal({}); });
   $('#fab').addEventListener('click',()=>{ if(state.tab==='cal') openModal({}); else openKidModal(null,kToday()); });
   $('#addCalBtn').addEventListener('click',()=>openCalModal());
+  /* 상단 고정 공지사항 */
+  $('#noticeBar').addEventListener('click',e=>{
+    const nw=e.target.closest('[data-notice-new]'); if(nw){ openNoticeEditor(null); return; }
+    const mg=e.target.closest('[data-notice-manage]'); if(mg){ openNoticeList(); return; }
+    const rl=e.target.closest('[data-notice-release]'); if(rl){ releaseNotice(rl.dataset.noticeRelease); return; }
+    const op=e.target.closest('[data-notice-open]'); if(op){ openNoticeEditor(op.dataset.noticeOpen); return; }
+  });
+  $('#nClose').addEventListener('click',closeNoticeEditor);
+  $('#nCancel').addEventListener('click',closeNoticeEditor);
+  $('#nSave').addEventListener('click',saveNotice);
+  $('#nTitle').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); saveNotice(); } });
+  $('#nColors').addEventListener('click',e=>{
+    const b=e.target.closest('[data-ncolor]'); if(!b) return;
+    noticeColor=b.dataset.ncolor||''; renderNoticeSwatches();
+  });
+  $('#nDelete').addEventListener('click',()=>{
+    if(!noticeEdit) return;
+    const id=noticeEdit.id;
+    hide($('#noticeModal')); noticeEdit=null;
+    deleteNotice(id);
+  });
+  $('#nlClose').addEventListener('click',()=>hide($('#noticeList')));
+  $('#nlDone').addEventListener('click',()=>hide($('#noticeList')));
+  $('#nlAdd').addEventListener('click',()=>{ hide($('#noticeList')); openNoticeEditor(null); });
+  $('#noticeListBody').addEventListener('click',e=>{
+    const ed=e.target.closest('[data-nedit]'); if(ed){ hide($('#noticeList')); openNoticeEditor(ed.dataset.nedit); return; }
+    const rs=e.target.closest('[data-nrestore]'); if(rs){ restoreNotice(rs.dataset.nrestore); return; }
+    const dl=e.target.closest('[data-ndel]'); if(dl){ deleteNotice(dl.dataset.ndel); return; }
+  });
+  $('#taBtn').addEventListener('click',()=>{
+    const fn=taAction;
+    hideUndoToast();
+    if(fn) fn();
+  });
   $('#miniPrev').addEventListener('click',()=>{ state.miniCursor=addMonths(state.miniCursor,-1); renderMini(); });
   $('#miniNext').addEventListener('click',()=>{ state.miniCursor=addMonths(state.miniCursor,1); renderMini(); });
 
@@ -5266,13 +5617,15 @@ function bind(){
       if(!$('#calModal').hidden){ hide($('#calModal')); return; }
       if(!$('#settings').hidden){ closeSettings(); return; }
       if(!$('#kModal').hidden){ kCloseModal(); return; }
+      if(!$('#noticeModal').hidden){ closeNoticeEditor(); return; }
+      if(!$('#noticeList').hidden){ hide($('#noticeList')); return; }
       if(!$('#searchPanel').hidden){ hideSearch(); return; }
       closeMenus();
       return;
     }
     if(typing) return;
     if(e.ctrlKey||e.metaKey||e.altKey) return;
-    if(!$('#modal').hidden||!$('#calModal').hidden||!$('#settings').hidden||!$('#kModal').hidden||!$('#scope').hidden) return;
+    if(!$('#modal').hidden||!$('#calModal').hidden||!$('#settings').hidden||!$('#kModal').hidden||!$('#scope').hidden||!$('#noticeModal').hidden||!$('#noticeList').hidden) return;
     const k=e.key.toLowerCase(), code=e.code||'';
     if(state.tab!=='cal'){
       if(k==='t'||code==='KeyT'){ if(state.tab==='kidWeek'){ kidWeekStart=kWeekStart(kToday()); renderKidWeek(); } }
@@ -5667,6 +6020,7 @@ function fbEvToDoc(ev){
     calId:fbStr(ev.calId), location:fbStr(ev.location), memo:fbStr(ev.memo),
     color:fbStr(ev.color), done:!!ev.done, doneDates:(Array.isArray(ev.doneDates)?ev.doneDates:[]).map(fbStr).filter(Boolean), lunar:!!ev.lunar,
     lunarMonth:Number(ev.lunarMonth)||0, lunarDay:Number(ev.lunarDay)||0,
+    notice:!!ev.notice,
     googleId:fbStr(ev.googleId), googleSentAt:fbStr(ev.googleSentAt), updatedAt:fbStr(ev.updatedAt)
   };
 }
@@ -5676,6 +6030,7 @@ function fbEvFromDoc(d,id){
     id:fbStr(d.id||id), title:d.title, start:d.start, end:d.end, allDay:d.allDay,
     repeat:d.repeat, rrule:d.rrule, exdates:d.exdates, calId:d.calId, location:d.location,
     memo:d.memo, color:d.color, done:d.done, doneDates:d.doneDates, lunar:d.lunar, lunarMonth:d.lunarMonth, lunarDay:d.lunarDay,
+    notice:d.notice,
     googleId:d.googleId, googleSentAt:d.googleSentAt, updatedAt:d.updatedAt
   });
   if(ev.allDay){ ev.start=fbStr(d.start).slice(0,10); ev.end=fbStr(d.end||d.start).slice(0,10); }

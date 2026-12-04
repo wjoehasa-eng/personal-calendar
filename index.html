@@ -3067,7 +3067,7 @@ function renderNoticeListBody(){
       +'</div></div>';
   };
   let h='<h3>떠 있는 공지 '+act.length+'</h3>';
-  h+= act.length? act.map(ev=>row(ev,false)).join('') : '<div class="nempty">아직 떠 있는 공지가 없어요. 「+ 공지 추가」로 만들어 보세요.</div>';
+  h+= act.length? act.map(ev=>row(ev,false)).join('') : '<div class="nempty">아직 떠 있는 공지가 없어요. 아래 「+ 공지」로 만들어 보세요.</div>';
   if(rel.length){
     h+='<h3>해제한 공지 '+rel.length+'</h3>';
     h+= rel.map(ev=>row(ev,true)).join('');

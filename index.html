@@ -878,18 +878,21 @@ body.tab-kids .sidebar{display:none}
 .notices.nb-empty .nb-pin{opacity:.4}
 .nb-chips{flex:1 1 auto;display:flex;align-items:center;gap:6px;min-width:0;overflow-x:auto;overflow-y:hidden;padding:1px 0;scrollbar-width:thin}
 .nb-chips::-webkit-scrollbar{height:6px}
+/* 칩은 일정 칩처럼 캘린더 색으로 배경을 꽉 채웁니다(흰 배경 없음).
+   글자색(--nfg)은 그 색 위에서 읽히도록 대비를 계산해 넣습니다(노랑처럼 밝은 색은 검정 글자). */
 .nb-chip{
-  display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;max-width:360px;
-  border:1px solid var(--line); border-left:3px solid var(--nc,#1a73e8);
-  background:#fff; border-radius:8px; padding:0 2px 0 8px; height:28px;
+  display:inline-flex;align-items:center;gap:2px;flex:0 0 auto;max-width:360px;
+  border:1px solid var(--nc,#1a73e8); background:var(--nc,#1a73e8); color:var(--nfg,#fff);
+  border-radius:8px; padding:0 2px 0 9px; height:28px;
+  box-shadow:0 1px 2px rgba(60,64,67,.16);
 }
-.nb-chip:hover{background:var(--hover);border-color:var(--line2);border-left-color:var(--nc,#1a73e8)}
-.nb-txt{display:inline-flex;align-items:baseline;gap:6px;min-width:0;max-width:300px;font-size:12.5px;color:#202124;padding:0;text-align:left}
-.nb-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
-.nb-m{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:11.5px;max-width:132px;font-weight:400}
-.nb-done{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#80868b;flex:0 0 auto}
+.nb-chip:hover{filter:brightness(.94)}
+.nb-txt{display:inline-flex;align-items:baseline;gap:6px;min-width:0;max-width:300px;font-size:12.5px;color:inherit;padding:0;text-align:left}
+.nb-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.nb-m{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:inherit;opacity:.82;font-size:11.5px;max-width:132px;font-weight:400}
+.nb-done{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--nfg,#fff);opacity:.9;flex:0 0 auto}
 .nb-done svg{width:14px;height:14px;fill:currentColor}
-.nb-done:hover{background:#e6f4ea;color:#137333}
+.nb-done:hover{background:rgba(255,255,255,.28);opacity:1}
 .nb-btn{flex:0 0 auto;height:28px;padding:0 10px;border-radius:14px;font-size:12px;font-weight:600;color:var(--blue);white-space:nowrap}
 .nb-btn:hover{background:var(--sel)}
 .nb-btn.nb-sub{color:#5f6368;font-weight:500}
@@ -906,18 +909,34 @@ body.tab-kids .sidebar{display:none}
 }
 .nfield textarea{min-height:82px;resize:vertical;font-size:13px;line-height:1.5}
 .nfield input[type=text]:focus,.nfield textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--sel)}
-.nswatches{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.nswatch{width:26px;height:26px;border-radius:50%;border:2px solid transparent;position:relative}
-.nswatch.auto{width:auto;padding:0 10px;height:26px;border-radius:13px;background:var(--chip);color:#3c4043;font-size:11.5px;font-weight:600}
-.nswatch.on{border-color:#202124;box-shadow:0 0 0 2px #fff inset}
-.nswatch i{position:absolute;inset:0;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-style:normal}
+/* 공지의 색은 「내 캘린더」에서 고릅니다 — 캘린더 목록과 같은 색·이름 그대로 */
+.npicks{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.npick{height:32px;padding:0 11px;border-radius:16px;font-size:12.5px}
+.npick .dot{width:11px;height:11px;background:var(--nc,#039be5)}
+.npick .nchk{width:12px;height:12px;fill:currentColor;display:none}
+.npick.on{background:var(--nc,#039be5);border-color:var(--nc,#039be5);color:var(--nfg,#fff);font-weight:600;box-shadow:0 1px 2px rgba(60,64,67,.18)}
+.npick.on .dot{background:var(--nfg,#fff)}
+.npick.on .nchk{display:block}
+.npick.off-hidden{opacity:.55}
+.npick.off-hidden .nchk{display:none}
+/* 모달 안 미리보기 — 상단에 실제로 뜨는 모습 그대로 */
+.npreview{display:flex;flex-direction:column;gap:6px;margin:-2px 0 14px}
+.npreview .nplabel{font-size:12px;font-weight:600;color:#5f6368}
+.npreview .npstage{background:#f8f9fa;border:1px dashed var(--line2);border-radius:10px;padding:8px 10px;display:flex;align-items:center;gap:6px;min-width:0}
+.npreview .npchip{display:inline-flex;align-items:center;gap:6px;max-width:100%;height:28px;padding:0 10px;border-radius:8px;background:var(--nc,#039be5);color:var(--nfg,#fff);font-size:12.5px;font-weight:600;box-shadow:0 1px 2px rgba(60,64,67,.16);overflow:hidden}
+.npreview .npchip .npt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.npreview .npchip .npm{font-weight:400;opacity:.82;font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.npreview .npchip svg{width:13px;height:13px;fill:currentColor;opacity:.9;flex:0 0 auto}
 .nlist{display:flex;flex-direction:column;gap:8px;max-height:56vh;overflow-y:auto;padding:2px}
 .nlist h3{font-size:11.5px;font-weight:700;color:#5f6368;margin:8px 2px 2px;letter-spacing:.2px}
 .nlist h3:first-child{margin-top:0}
-.nrow{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-left:3px solid var(--nc,#1a73e8);border-radius:10px;padding:8px 10px;min-width:0}
+.nrow{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-left:4px solid var(--nc,#1a73e8);border-radius:10px;padding:8px 10px;min-width:0}
 .nrow.rel{border-left-color:#dadce0;background:#fafafa}
 .nrow .nmain{flex:1 1 auto;min-width:0}
-.nrow .nt{font-size:13px;font-weight:500;color:#202124;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nrow .nt{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:#202124;min-width:0}
+.nrow .nt .ntt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.nrow .nsw{width:9px;height:9px;border-radius:2px;background:var(--nc,#1a73e8);flex:0 0 auto}
+.nrow.rel .nsw{background:#dadce0}
 .nrow.rel .nt{color:#80868b;text-decoration:line-through}
 .nrow .nm{font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px}
 .nrow .nacts{display:flex;gap:2px;flex:0 0 auto}
@@ -1507,8 +1526,13 @@ body.tab-kids .sidebar{display:none}
         <textarea id="nMemo" placeholder="준비물·연락처·주의할 점을 적어 두세요" maxlength="600"></textarea>
       </div>
       <div class="nfield">
-        <label>색</label>
-        <div class="nswatches" id="nColors"></div>
+        <label>내 캘린더</label>
+        <div class="npicks" id="nCals" role="group" aria-label="공지가 속할 캘린더"></div>
+        <div class="hint" id="nCalsHint">고른 캘린더의 색으로 상단 공지가 칠해집니다. 캘린더마다 이름·색은 왼쪽 「내 캘린더」에서 바꿀 수 있어요.</div>
+      </div>
+      <div class="npreview">
+        <span class="nplabel">상단에 이렇게 보여요</span>
+        <div class="npstage" id="nPreview"></div>
       </div>
       <div class="hint">날짜와 상관없이 화면 위에 계속 떠 있습니다. 일이 끝나면 공지 옆 <b>✓</b>를 눌러 <b>보관함</b>으로 옮기고, 필요하면 <b>다시 꺼내기</b>로 되살릴 수 있어요.</div>
     </div>
@@ -2938,14 +2962,38 @@ function renderSchedule(){
      그대로 탑니다(시트에는 `[[pcal:notice=1]]` 메모 태그로 실려 재배포 없이 동기화).
    · 달력 그리드(월·주·일·일정·검색)에는 나오지 않습니다(occList 에서 건너뜀).
    · ✓ 를 누르면 done=true 가 되어 상단에서 사라지고 보관함으로 옮겨집니다. 보관함에서 다시 꺼내거나 완전 삭제합니다.
+   · 색은 임의 색상표가 아니라 「내 캘린더」의 캘린더를 골라 정합니다(ev.calId → ev.color).
    -------------------------------------------------------------------------------------- */
-const NOTICE_COLORS=['#d50000','#f6bf26','#0b8043','#8e24aa','#f4511e','#616161'];
-let noticeEdit=null, noticeColor='', taTimer=null, taAction=null;
+let noticeEdit=null, noticeCalSel='', taTimer=null, taAction=null;
 
 function noticeAll(){ return state.events.filter(e=>e && e.notice); }
 function noticeActive(){ return noticeAll().filter(e=>!e.done).sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||''))); }
 function noticeReleased(){ return noticeAll().filter(e=>e.done).sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||''))); }
-function noticeColorOf(ev){ return /^#[0-9a-f]{6}$/i.test(String((ev&&ev.color)||''))? ev.color : '#1a73e8'; }
+/** 이 공지가 속한 「내 캘린더」. calId 로 먼저 찾고(캘린더 이름·색을 바꿔도 따라감),
+    캘린더가 지워졌거나 옛 공지(calId 없음)면 저장된 색으로 같은 색 캘린더를 한 번 더 찾아봅니다. */
+function calOfNotice(ev){
+  if(!ev) return null;
+  if(ev.calId){
+    const byId=state.cals.find(c=>String(c.id)===String(ev.calId));
+    if(byId) return byId;
+  }
+  const col=String(ev.color||'').toLowerCase();
+  if(/^#[0-9a-f]{6}$/.test(col)){
+    const same=state.cals.filter(c=>String(c.color||'').toLowerCase()===col);
+    if(same.length===1) return same[0];
+  }
+  return null;
+}
+function defaultCal(){ return state.cals.find(c=>c.visible!==false)||state.cals[0]||null; }
+function calHex(c){ return /^#[0-9a-f]{6}$/i.test(String((c&&c.color)||''))? String(c.color) : ''; }
+/** 공지 색 — ① calId 의 캘린더 색 ② 옛 공지의 ev.color ③ 첫 캘린더 색 순서로 고릅니다. */
+function noticeColorOf(ev){
+  const c=calOfNotice(ev);
+  const fromCal=calHex(c); if(fromCal) return fromCal;
+  if(/^#[0-9a-f]{6}$/i.test(String((ev&&ev.color)||''))) return String(ev.color);
+  return calHex(defaultCal()) || '#1a73e8';
+}
+function noticeCalName(ev){ const c=calOfNotice(ev); return c? String(c.name||'') : ''; }
 function noticeWhen(ev){
   const t=Date.parse(String((ev&&ev.updatedAt)||''));
   if(isNaN(t)) return '';
@@ -2961,8 +3009,10 @@ function renderNotices(){
   let h='<span class="nb-pin" aria-hidden="true">📌</span>';
   if(act.length) h+='<div class="nb-chips">';
   act.forEach(ev=>{
-    const tip=(ev.title||'')+(ev.memo?' · '+ev.memo:'')+' — 눌러서 고치기';
-    h+='<div class="nb-chip" style="--nc:'+esc(noticeColorOf(ev))+'" data-nchip="'+esc(ev.id)+'">'
+    const col=noticeColorOf(ev);
+    const cname=noticeCalName(ev);
+    const tip=[ev.title||'', cname?('['+cname+']'):'', ev.memo||''].filter(Boolean).join(' · ')+' — 눌러서 고치기';
+    h+='<div class="nb-chip" style="--nc:'+esc(col)+';--nfg:'+contrast(col)+'" data-nchip="'+esc(ev.id)+'">'
       +'<button type="button" class="nb-txt" data-notice-open="'+esc(ev.id)+'" title="'+esc(tip)+'">'
       +'<span class="nb-t">'+esc(ev.title||'(제목 없음)')+'</span>'
       +(ev.memo?'<span class="nb-m">'+esc(ev.memo)+'</span>':'')+'</button>'
@@ -2978,23 +3028,52 @@ function renderNotices(){
   bar.innerHTML=h;
 }
 
-function renderNoticeSwatches(){
-  const wrap=$('#nColors'); if(!wrap) return;
-  let h='<button type="button" class="nswatch auto'+(String(noticeColor||'')===''?' on':'')+'" data-ncolor="">기본</button>';
-  NOTICE_COLORS.forEach(c=>{
-    h+='<button type="button" class="nswatch'+(String(noticeColor||'').toLowerCase()===c?' on':'')+'" data-ncolor="'+c+'" style="background:'+c+'" aria-label="색 '+c+'"></button>';
-  });
-  wrap.innerHTML=h;
+/** 공지 편집 창의 「내 캘린더」 선택 — 왼쪽 캘린더 목록과 같은 이름·색으로 그립니다. */
+function renderNoticeCals(){
+  const wrap=$('#nCals'); if(!wrap) return;
+  if(!state.cals.length){
+    wrap.innerHTML='<span class="hint" style="padding:2px 0">왼쪽 「내 캘린더」에 캘린더를 먼저 만들어 주세요. 캘린더가 없으면 기본 파란색으로 보입니다.</span>';
+    renderNoticePreview(); return;
+  }
+  wrap.innerHTML=state.cals.map(c=>{
+    const on=String(c.id)===String(noticeCalSel);
+    const col=calHex(c)||'#039be5';
+    const hiddenCal=c.visible===false;
+    return '<button type="button" class="cal-pick npick'+(on?' on':'')+(hiddenCal?' off-hidden':'')+'" data-ncal="'+esc(c.id)+'"'
+      +' style="--nc:'+esc(col)+';--nfg:'+contrast(col)+'" role="radio" aria-checked="'+(on?'true':'false')+'"'
+      +' title="'+esc(c.name||'캘린더')+(hiddenCal?' (왼쪽에서 표시 꺼짐 — 공지는 그대로 보입니다)':'')+'">'
+      +'<i class="dot" aria-hidden="true"></i><span>'+esc(c.name||'캘린더')+'</span>'
+      +'<svg class="nchk" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>'
+      +'</button>';
+  }).join('');
+  renderNoticePreview();
+}
+function noticeSelColor(){
+  const c=state.cals.find(x=>String(x.id)===String(noticeCalSel));
+  return calHex(c) || calHex(defaultCal()) || '#1a73e8';
+}
+/** 모달 안 미리보기 — 상단에 실제로 뜨는 칩 모양 그대로 */
+function renderNoticePreview(){
+  const box=$('#nPreview'); if(!box) return;
+  const col=noticeSelColor();
+  const t=String(($('#nTitle')&&$('#nTitle').value)||'').trim() || '공지 내용을 적어 보세요';
+  const m=String(($('#nMemo')&&$('#nMemo').value)||'').trim();
+  box.style.setProperty('--nc',col);
+  box.style.setProperty('--nfg',contrast(col));
+  box.innerHTML='<span class="npchip"><span class="npt">'+esc(t)+'</span>'
+    +(m?'<span class="npm">'+esc(m)+'</span>':'')
+    +'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg></span>';
 }
 function openNoticeEditor(id){
   const ev=id? state.events.find(x=>x && x.notice && String(x.id)===String(id)) : null;
   noticeEdit=ev||null;
-  noticeColor=ev? String(ev.color||'') : '';
+  const sel=calOfNotice(ev) || defaultCal();
+  noticeCalSel=sel? String(sel.id) : '';
   $('#nHead').textContent=ev?'공지 고치기':'공지 추가';
   $('#nTitle').value=ev? String(ev.title||'') : '';
   $('#nMemo').value=ev? String(ev.memo||'') : '';
   $('#nDelete').hidden=!ev;
-  renderNoticeSwatches();
+  renderNoticeCals();
   show($('#noticeModal'));
   setTimeout(()=>{ try{ $('#nTitle').focus(); }catch(e){} },30);
 }
@@ -3010,13 +3089,17 @@ function saveNotice(){
     calId:'', location:'', memo:'', color:'', done:false, googleId:'', googleSentAt:'', updatedAt:''
   };
   const was=!!(noticeEdit && noticeEdit.done);
-  ev.notice=true; ev.title=title; ev.memo=memo; ev.color=noticeColor||''; ev.updatedAt=now;
+  const cal=state.cals.find(c=>String(c.id)===String(noticeCalSel)) || defaultCal();
+  ev.notice=true; ev.title=title; ev.memo=memo;
+  ev.calId=cal? String(cal.id) : '';            // 「내 캘린더」의 그 캘린더
+  ev.color=calHex(cal);                          // 캘린더가 사라져도 색을 지키는 폴백(화면은 calId 색 우선)
+  ev.updatedAt=now;
   if(was) ev.done=false;                    // 보관함에 있던 공지를 고치면 다시 띄웁니다
   noticeEdit=null;
   hide($('#noticeModal'));
   upsertEvent(ev);
   refreshNoticeList();
-  toast('공지를 저장했어요');
+  toast(cal? ('「'+(cal.name||'캘린더')+'」 공지로 저장했어요') : '공지를 저장했어요');
 }
 
 function refreshNoticeList(){
@@ -3056,11 +3139,12 @@ function deleteNotice(id){
 function renderNoticeListBody(){
   const act=noticeActive(), rel=noticeReleased();
   const row=(ev,released)=>{
-    const c=released? '#dadce0' : noticeColorOf(ev);
-    const sub=ev.memo? esc(ev.memo) : (released? ('완료 '+esc(noticeWhen(ev))) : '');
+    const c=released? '#d5d8dc' : noticeColorOf(ev);
+    const cname=noticeCalName(ev);
+    const sub=[cname].concat(ev.memo? [ev.memo] : (released&&noticeWhen(ev)? ['완료 '+noticeWhen(ev)] : [])).filter(Boolean).join(' · ');
     return '<div class="nrow'+(released?' rel':'')+'" style="--nc:'+esc(c)+'">'
-      +'<div class="nmain"><div class="nt">'+esc(ev.title||'(제목 없음)')+'</div>'
-      +(sub?'<div class="nm">'+sub+'</div>':'')+'</div>'
+      +'<div class="nmain"><div class="nt"><span class="nsw" aria-hidden="true"></span><span class="ntt">'+esc(ev.title||'(제목 없음)')+'</span></div>'
+      +(sub?'<div class="nm">'+esc(sub)+'</div>':'')+'</div>'
       +'<div class="nacts">'
       +(released
         ? '<button type="button" data-nrestore="'+esc(ev.id)+'">다시 꺼내기</button><button type="button" class="del" data-ndel="'+esc(ev.id)+'">삭제</button>'
@@ -5332,10 +5416,11 @@ function bind(){
   $('#nCancel').addEventListener('click',closeNoticeEditor);
   $('#nSave').addEventListener('click',saveNotice);
   $('#nTitle').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); saveNotice(); } });
-  $('#nColors').addEventListener('click',e=>{
-    const b=e.target.closest('[data-ncolor]'); if(!b) return;
-    noticeColor=b.dataset.ncolor||''; renderNoticeSwatches();
+  $('#nCals').addEventListener('click',e=>{
+    const b=e.target.closest('[data-ncal]'); if(!b) return;
+    noticeCalSel=b.dataset.ncal||''; renderNoticeCals();
   });
+  ['#nTitle','#nMemo'].forEach(sel=>{ const el=$(sel); if(el) el.addEventListener('input',renderNoticePreview); });
   $('#nDelete').addEventListener('click',()=>{
     if(!noticeEdit) return;
     const id=noticeEdit.id;

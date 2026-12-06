@@ -1672,7 +1672,25 @@ function evColor(ev, cal, occDate){
   return (ev && ev.color) || (cal && cal.color) || '#039be5';
 }
 const PREFS = {weekStart:0, appTitle:'내 캘린더'};
-const TODAY = startOfDay(new Date());
+let TODAY = startOfDay(new Date());
+/* 자정을 넘겨 앱을 켜 두어도 '오늘'이 어제로 남지 않도록 다시 계산합니다. */
+function refreshToday(){
+  const t=startOfDay(new Date());
+  if(+t===+TODAY) return false;
+  TODAY=t;
+  return true;
+}
+function startTodayWatcher(){
+  const tick=()=>{ if(refreshToday()) renderAll(); };
+  const toMidnight=()=>{
+    const now=new Date();
+    const next=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,0,0,3);
+    setTimeout(()=>{ tick(); toMidnight(); }, Math.max(1000,next-now));
+  };
+  toMidnight();
+  document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') tick(); });
+  window.addEventListener('focus',tick);
+}
 const HOUR_H = 48;
 const state = {events:[], cals:[], url:'', view:'month', cursor:new Date(TODAY), miniCursor:new Date(TODAY), online:false, _timeAnchor:''};
 const OCC = new Map();
@@ -2574,7 +2592,9 @@ function occList(rangeStart, rangeEnd, opts){
     const bEnd   = allDay?parseYMD(ev.end||ev.start):parseDT(ev.end||ev.start);
     if(isNaN(bStart.getTime())) return;
     const spanDays = allDay? Math.max(1, daysBetween(bStart,bEnd)+1) : 1;
-    const durMin = allDay? 0 : Math.max(10, Math.round((bEnd-bStart)/60000));
+    let durMs = bEnd-bStart;
+    if(!allDay && durMs<=0){ while(durMs<=0) durMs+=86400000; }   /* 자정을 넘긴 일정(예: 23:00~01:00) */
+    const durMin = allDay? 0 : Math.max(1, Math.round(durMs/60000));
     const rule=evRule(ev);
     const day0=startOfDay(bStart), tod=bStart.getTime()-day0.getTime();
     const ex=evExdates(ev);
@@ -3564,6 +3584,15 @@ function applyEditScope(series, form, occDate, scope){
     upsertEvent(form);
   } else {
     const rule=evRule(base);
+    /* '이 일정 및 향후'로 나눌 때 COUNT는 시리즈 시작부터 세므로,
+       새 시리즈에는 이미 지나간 회차만큼을 뺀 남은 횟수를 넘깁니다. */
+    const fr=evRule(form);
+    if(fr.count>0){
+      const s0=startOfDay(base.allDay?parseYMD(base.start):parseDT(base.start));
+      const passed=ruleDates(rule, s0, s0, parseYMD(occDate)).length;
+      const remain=Math.max(1, fr.count-passed);
+      form.rrule=rruleBuild({freq:fr.freq, interval:fr.interval||1, byday:(fr.byday||[]).slice(), endType:'count', until:'', count:remain});
+    }
     base.rrule=cutRule(rule,YMD(addDays(parseYMD(occDate),-1)));
     base.repeat=(rule.freq==='DAILY'?'daily':rule.freq==='WEEKLY'?'weekly':rule.freq==='MONTHLY'?'monthly':'yearly');
     base.exdates=evExdates(base).filter(d=>d<occDate);
@@ -5115,6 +5144,13 @@ function kApplyEditScope(series, form, occDate, scope){
     kUpsert(form);
   } else {
     const rule=kParseRRule(base.rrule);
+    /* '이 일정 및 향후'로 나눌 때 COUNT는 시리즈 시작부터 세므로 남은 횟수로 바꿉니다. */
+    const fr=kParseRRule(form.rrule);
+    if(fr.count>0){
+      const passed=kExpand(base, base.date, kAdd(occDate,-1)).length;
+      const remain=Math.max(1, fr.count-passed);
+      form.rrule=kBuildRRule({freq:fr.freq, interval:fr.interval, byday:fr.byday, endType:'count', until:'', count:remain});
+    }
     base.rrule=kBuildRRule({freq:rule.freq,interval:rule.interval,byday:rule.byday,endType:'until',until:kAdd(occDate,-1),count:0});
     base.exdates=(base.exdates||[]).filter(function(d){ return d<occDate; });
     kUpsert(base);
@@ -6748,6 +6784,7 @@ function init(){
   $('#setUrl').value=FB.sheetUrl||state.url;
   bind();
   bindKids();
+  startTodayWatcher();
   setSync(state.url?'busy':'off');
   setStatus(fbMode()?'쉼':(state.url?'연결됨':'로컬'));
   renderAll();

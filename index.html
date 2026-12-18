@@ -1656,7 +1656,7 @@ body.tab-kids .sidebar{display:none}
 
 <script>
 /* =====================================================================
-   내 캘린더 — 단일 파일 앱 (v2.2.0)
+   내 캘린더 — 단일 파일 앱 (v2.2.1)
    개인 캘린더 + 육아 홈·시간표(아이 일정·준비물·학원 시간표)를 한 앱에 담았습니다.
    아래쪽 탭으로 👶 육아 홈 · 🗓️ 시간표 · 📅 개인 캘린더를 오갑니다.
    저장: Firebase Firestore(실시간, Google 로그인 단독 잠금) / 비공개 구글 시트(App) / 이 브라우저.
@@ -2549,6 +2549,7 @@ function ruleDates(rule, baseDay, from, to){
       const dim=new Date(y,m+1,0).getDate();
       if(baseDay.getDate()>dim) continue;      // 그 달에 없는 날(31일 등)은 건너뜁니다
       const d=new Date(y,m,baseDay.getDate());
+      if(d>=hard) break;                      // UNTIL(종료일)·조회 구간 끝을 넘은 회차는 넣지 않습니다
       if(maxN){ if(n>=maxN) break; n++; }
       if(d>=from) out.push(d);
       if(out.length>=800) break;
@@ -4391,7 +4392,7 @@ function openSettings(){
   $('#setWeekStart').value=String(PREFS.weekStart);
   $('#setAppTitle').value=PREFS.appTitle||'내 캘린더';
   const nCnt=noticeAll().length;
-  $('#setVersion').textContent='내 캘린더 v2.2.0 · 일정 '+state.events.length+'개'+(nCnt?' · 공지 '+nCnt+'개':'')+' · 캘린더 '+state.cals.length+'개 · 육아 일정 '+kidData.events.length+'개'+(fbMode()?' · Firebase 실시간 동기화':'');
+  $('#setVersion').textContent='내 캘린더 v2.2.1 · 일정 '+state.events.length+'개'+(nCnt?' · 공지 '+nCnt+'개':'')+' · 캘린더 '+state.cals.length+'개 · 육아 일정 '+kidData.events.length+'개'+(fbMode()?' · Firebase 실시간 동기화':'');
   fbFillConfig();
   renderKidsSettings();
   setMsg(''); setSyncInfo();

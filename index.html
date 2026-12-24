@@ -636,6 +636,7 @@ input[type=date],input[type=time]{font-family:inherit}
 .kw{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
 .kw-head{display:flex;align-items:center;gap:6px;padding:8px 12px 6px;flex:0 0 auto;border-bottom:1px solid var(--line)}
 .kw-range{font-size:13px;font-weight:600;color:#3c4043;white-space:nowrap}
+.kw-rmob{display:none}
 .kw-topexpand{display:flex;align-items:center;gap:10px;margin-left:auto;font-size:12px;color:#475569;white-space:nowrap;flex:0 0 auto}
 .kw-topexpand[hidden]{display:none !important}
 @media (max-width:768px){
@@ -644,7 +645,7 @@ input[type=date],input[type=time]{font-family:inherit}
 }
 .kw-chk{display:inline-flex;align-items:center;gap:5px;cursor:pointer;user-select:none;font-weight:500}
 .kw-chk input{width:15px;height:15px;accent-color:var(--blue);cursor:pointer;margin:0}
-.kw-scroll{flex:1 1 auto;min-height:0;overflow:auto;padding:8px 10px 18px}
+.kw-scroll{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior-y:contain;padding:8px 10px 18px}
 .kwg{display:grid;grid-template-columns:46px repeat(7,minmax(0,1fr));min-width:0}
 .kw-headrow{position:sticky;top:-8px;background:#fff;z-index:3;flex:0 0 auto}
 .khcell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px 0 4px;border-radius:8px;min-width:0}
@@ -1087,6 +1088,66 @@ body.tab-kids .sidebar{display:none}
   #fbGate{background:#17171C}
   .fbg-card{background:#202027;color:#F2F4F6;box-shadow:none}
   .fbg-card p,.fbg-sub button{color:#b8bcc4}
+}
+
+/* ============================================================ 모바일 한 화면 최적화 (≤640px)
+   폰(세로) 시간표 화면이 기본 12:00~18:00에서 미세 넘침·스크롤 바운스 없이 한 화면(100dvh)에
+   들어오도록 위아래 여백과 줄 배치·시간축만 컴팩트하게 다듬습니다. PC(641px 이상)는 그대로입니다. */
+@media (max-width:640px){
+  :root{--topbar-h:52px}
+  .topbar{padding:0 8px 0 4px;gap:4px}
+  .topbar .htitle{font-size:16px}
+  .kw-topexpand{gap:6px;font-size:11px}
+  .kw-chk{gap:3px}
+  .kw-chk input{width:14px;height:14px}
+  #refreshBtn{width:36px;height:36px}
+  #refreshBtn svg{width:20px;height:20px}
+  /* + 공지 줄 */
+  .notices{padding:3px 8px 3px 6px;min-height:30px;gap:4px}
+  .notices.nb-empty{min-height:30px;padding-top:3px;padding-bottom:3px}
+  .nb-btn{height:26px;padding:0 7px;font-size:11.5px}
+  .nb-chip{height:25px}
+  .nb-done{width:22px;height:22px}
+  /* 전체 / 아이1 / 아이2 / + 일정 추가 / ⚙ 줄 */
+  .kidsbar{padding:3px 8px;gap:4px}
+  .kchip,.kadd{height:30px;padding:0 10px;font-size:12px}
+  #kidGear{width:30px;height:30px}
+  /* 하교 가로선 줄 */
+  .ttc-bar{padding:3px 8px;gap:5px}
+  .ttc-toggle{min-height:28px;padding:2px 4px 2px 8px;gap:5px}
+  .ttc-sw{flex:0 0 30px;width:30px;height:17px}
+  .ttc-sw i{width:13px;height:13px}
+  .ttc-toggle[aria-checked="true"] .ttc-sw i{transform:translateX(13px)}
+  .ttc-edit{min-height:28px;padding:3px 8px 3px 7px;font-size:11px}
+  /* < 날짜 범위 >  |  08:00~12:00 펼치기  |  이번 주 — 한 줄 */
+  .kw-head{padding:3px 8px;gap:3px}
+  .kw-head .icon-btn.sm{width:30px;height:30px}
+  .kw-range{font-size:11px;min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}
+  .kw-rfull{display:none}
+  .kw-rmob{display:inline}
+  .kw-head .btn.sm{height:28px;padding:0 7px;font-size:11px;border-radius:14px}
+  .kw-head .kmorn-btn{min-height:28px;padding:2px 6px;gap:3px;font-size:10px}
+  .kw-head .kmorn-badge{font-size:9px;line-height:13px;padding:0 4px}
+  /* 시간표 스크롤 판 — 기본 접힘 상태에서 넘침 0, 펼침 상태에서는 정상 스크롤 */
+  .kw-scroll{padding:4px 6px 8px;overscroll-behavior-y:contain}
+  .kw-headrow{top:-4px}
+  .khcell{padding:1px 0 2px;gap:0}
+  .khcell i{font-size:9.5px;line-height:11px}
+  .khcell b{font-size:12px;line-height:16px}
+  .khcell.today b{min-width:20px;height:20px;font-size:11.5px}
+  /* 방과후·돌봄 줄 */
+  .kw-aft{padding:2px 0;margin-bottom:2px}
+  .kafs{min-height:20px;font-size:8.5px;padding:1px 9px 1px 3px}
+  .kw-aftsum{padding:0 0 4px 38px;gap:3px}
+  .kafchip{font-size:9px;padding:1px 6px}
+  /* 종일 일정 줄 */
+  .kwallday{padding:1px 0 2px;margin-bottom:3px}
+  .kwallday .klbl{font-size:9px;line-height:11px;padding:2px 4px 0 0}
+  .kwallday .kacell{padding:1px 2px;min-height:18px;gap:1px}
+  .kachip{font-size:9.5px;line-height:16px;padding:0 4px}
+  .kwbody{margin-top:1px}
+  .kblk{font-size:9.5px;line-height:1.2;padding:1px 2px}
+  .kblk span{font-size:8px}
 }
 </style>
 </head>
@@ -1718,7 +1779,7 @@ body.tab-kids .sidebar{display:none}
 
 <script>
 /* =====================================================================
-   내 캘린더 — 단일 파일 앱 (v2.3.0)
+   내 캘린더 — 단일 파일 앱 (v2.3.1)
    개인 캘린더 + 육아 홈·시간표(아이 일정·준비물·학원 시간표)를 한 앱에 담았습니다.
    아래쪽 탭으로 👶 육아 홈 · 🗓️ 시간표 · 📅 개인 캘린더를 오갑니다.
    저장: Firebase Firestore(실시간, Google 로그인 단독 잠금) / 비공개 구글 시트(App) / 이 브라우저.
@@ -4458,7 +4519,7 @@ function openSettings(){
   $('#setWeekStart').value=String(PREFS.weekStart);
   $('#setAppTitle').value=PREFS.appTitle||'내 캘린더';
   const nCnt=noticeAll().length;
-  $('#setVersion').textContent='내 캘린더 v2.3.0 · 일정 '+state.events.length+'개'+(nCnt?' · 공지 '+nCnt+'개':'')+' · 캘린더 '+state.cals.length+'개 · 육아 일정 '+kidData.events.length+'개'+(fbMode()?' · Firebase 실시간 동기화':'');
+  $('#setVersion').textContent='내 캘린더 v2.3.1 · 일정 '+state.events.length+'개'+(nCnt?' · 공지 '+nCnt+'개':'')+' · 캘린더 '+state.cals.length+'개 · 육아 일정 '+kidData.events.length+'개'+(fbMode()?' · Firebase 실시간 동기화':'');
   fbFillConfig();
   renderKidsSettings();
   setMsg(''); setSyncInfo();
@@ -5146,6 +5207,20 @@ function renderKidTopExpand(){
   box.innerHTML='<label class="kw-chk"><input type="checkbox" id="kwExpMonth" data-kexpmonth="'+mKey+'"'+(exp.months[mKey]?' checked':'')+'><span>'+mNum+'월 펼치기</span></label>'
     +'<label class="kw-chk"><input type="checkbox" id="kwExpWeek" data-kexpweek="'+ws+'"'+(exp.weeks[ws]?' checked':'')+'><span>이번 주 펼치기</span></label>';
 }
+function kMobLayout(){ try{ return window.matchMedia('(max-width: 640px)').matches; }catch(e){ return false; } }
+/* 폰 전용 짧은 날짜 범위 (예: 12.21 – 27, 달을 넘어가면 12.28 – 1.3) */
+function kRangeShort(ws,we){
+  const a=parseYMD(ws), b=parseYMD(we);
+  return (a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth())
+    ? pad(a.getMonth()+1)+'.'+pad(a.getDate())+' – '+pad(b.getDate())
+    : pad(a.getMonth()+1)+'.'+pad(a.getDate())+' – '+(b.getMonth()+1)+'.'+pad(b.getDate());
+}
+function kMorningBtnHTML(isMorning,mCount){
+  return '<button type="button" class="kmorn-btn'+(isMorning?' on':'')+'" data-kmorning="1" aria-expanded="'+(isMorning?'true':'false')+'">'
+    +(isMorning?'▴ 08:00~12:00 접기':'▾ 08:00~12:00 펼치기')
+    +(!isMorning && mCount ? '<span class="kmorn-badge">오전 일정 '+mCount+'건</span>' : '')
+    +'</button>';
+}
 function renderKidWeek(overrideKh){
   const el=$('#kidWeek'); if(!el) return;
   if(!kidWeekStart) kidWeekStart=kWeekStart(kToday());
@@ -5157,7 +5232,8 @@ function renderKidWeek(overrideKh){
   const isMonthExp=!!exp.months[mKey], isWeekExp=!!exp.weeks[ws];
   const isExpanded=isMonthExp||isWeekExp;
   const isMorning=!!exp.morning;                  // 08:00~12:00 펼침(기본은 12:00~만)
-  const kh=isExpanded?52:(overrideKh||68);
+  const isMob=kMobLayout();                       // 폰 폭(≤640px): 한 화면에 맞춘 슬림 시간축(40~46px/시간)
+  const kh=isExpanded?52:(overrideKh||(isMob?(isMorning?44:46):68));
   let minH=isExpanded?8:(isMorning?8:12), maxH=isExpanded?21:18;
   if(isExpanded){
     occ.forEach(function(o){
@@ -5176,14 +5252,13 @@ function renderKidWeek(overrideKh){
     if(s<12*60 && e>8*60) mCount++;
   });
   let h='<div class="kw-head"><button class="icon-btn sm" data-kweek="-1" aria-label="이전 주"><svg viewBox="0 0 24 24"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg></button>'
-    +'<span class="kw-range">'+kLabel(ws)+' – '+kLabel(we)+'</span>'
+    +'<span class="kw-range"><span class="kw-rfull">'+kLabel(ws)+' – '+kLabel(we)+'</span><span class="kw-rmob">'+kRangeShort(ws,we)+'</span></span>'
     +'<button class="icon-btn sm" data-kweek="1" aria-label="다음 주"><svg viewBox="0 0 24 24"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></button>'
-    +'<span class="kgrow"></span><button class="btn text sm" data-kweek="0">이번 주</button></div>';
-  if(!isExpanded){
-    h+='<div class="kw-morn"><button type="button" class="kmorn-btn'+(isMorning?' on':'')+'" data-kmorning="1" aria-expanded="'+(isMorning?'true':'false')+'">'
-      +(isMorning?'▴ 08:00~12:00 접기':'▾ 08:00~12:00 펼치기')
-      +(!isMorning && mCount ? '<span class="kmorn-badge">오전 일정 '+mCount+'건</span>' : '')
-      +'</button></div>';
+    +'<span class="kgrow"></span>'
+    +(isMob && !isExpanded ? kMorningBtnHTML(isMorning,mCount) : '')
+    +'<button class="btn text sm" data-kweek="0">이번 주</button></div>';
+  if(!isExpanded && !isMob){
+    h+='<div class="kw-morn">'+kMorningBtnHTML(isMorning,mCount)+'</div>';
   }
   h+='<div class="kw-scroll">';
   h+='<div class="kwg kw-headrow"><div></div>';
@@ -5305,14 +5380,26 @@ function renderKidWeek(overrideKh){
   if(PREFS.ttCompare) h+=ttOverlayHTML(ws,minH,maxH,kh);
   h+='</div></div>';
   el.innerHTML=h;
-  if(!isExpanded && !overrideKh){
+  if(!isExpanded && !overrideKh && !isMorning){
     const scr=el.querySelector('.kw-scroll');
     const hrEl=el.querySelector('.kw-headrow');
     const adEl=el.querySelector('.kwallday');
     if(scr && scr.clientHeight>0){
-      const avail=scr.clientHeight-(hrEl?hrEl.offsetHeight:0)-(adEl?adEl.offsetHeight:0)-26;
-      const fit=Math.max(44,Math.min(92,Math.floor(avail/(maxH-minH))));
-      if(Math.abs(fit-kh)>=2) renderKidWeek(fit);
+      if(isMob){
+        /* 폰: 기본 12:00~18:00이 한 화면에 넘침 없이 들어오게 40~46px/시간 안에서 맞춥니다.
+           (넘침이 없으면 기본 46px 그대로 — 늘리지 않고 슬림하게 유지) */
+        const over=scr.scrollHeight-scr.clientHeight;
+        if(over>0){
+          const bodyEl=el.querySelector('.kwbody');
+          const curH=bodyEl?bodyEl.offsetHeight:kh*(maxH-minH);
+          const fit=Math.max(40,Math.min(46,Math.floor((curH-over)/(maxH-minH))));
+          if(fit!==kh) renderKidWeek(fit);
+        }
+      } else {
+        const avail=scr.clientHeight-(hrEl?hrEl.offsetHeight:0)-(adEl?adEl.offsetHeight:0)-26;
+        const fit=Math.max(44,Math.min(92,Math.floor(avail/(maxH-minH))));
+        if(Math.abs(fit-kh)>=2) renderKidWeek(fit);
+      }
     }
   }
 }
@@ -7722,6 +7809,12 @@ function init(){
   $('#setUrl').value=FB.sheetUrl||state.url;
   bind();
   bindKids();
+  /* 회전·창 크기 변화로 폰 폭(≤640px)을 넘나들면 시간표를 다시 그립니다(모바일 한 화면 맞춤 적용/해제). */
+  try{
+    const mq=window.matchMedia('(max-width: 640px)');
+    const onMq=function(){ if(state.tab==='kidWeek') renderKidWeek(); };
+    if(mq.addEventListener) mq.addEventListener('change',onMq); else if(mq.addListener) mq.addListener(onMq);
+  }catch(e){}
   startTodayWatcher();
   setSync(state.url?'busy':'off');
   setStatus(fbMode()?'쉼':(state.url?'연결됨':'로컬'));

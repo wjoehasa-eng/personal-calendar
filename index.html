@@ -426,6 +426,7 @@ input[type=date],input[type=time]{font-family:inherit}
 .btn.primary[disabled]{background:#c6dafc;color:#fff}
 .btn.primary.danger-solid{background:var(--red)}
 .btn.primary.danger-solid:hover{background:#b3261e}
+#scope{z-index:190}
 .modal{position:fixed;inset:0;z-index:180;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(32,33,36,.5)}
 .modal-card{
   width:100%;max-width:520px;max-height:calc(100dvh - 40px);background:#fff;border-radius:12px;
@@ -670,6 +671,60 @@ input[type=date],input[type=time]{font-family:inherit}
 .kblk.tiny{padding:0 3px;display:flex;align-items:center}
 .kblk.tiny b{white-space:nowrap}
 .kblk.tiny span{display:none}
+/* 하교 가로선 오버레이 — 시간표 빈 배경 위, 일정 블록 아래(pointer-events:none) */
+.kblk{z-index:2}
+.ktto{position:absolute;inset:0;display:grid;grid-template-columns:46px repeat(7,minmax(0,1fr));pointer-events:none;z-index:1}
+.ktto-d{position:relative;min-width:0}
+.ktto-band{position:absolute;left:0;right:0;background:rgba(37,99,235,.055);pointer-events:none}
+.ktto-h{position:absolute;left:0;right:0;height:2.5px;transform:translateY(-50%);border-radius:2px;pointer-events:none}
+.ktto-v{position:absolute;right:-1.25px;width:2.5px;border-radius:2px;pointer-events:none}
+.ktto-h.h,.ktto-v.h{background:#ef4444}
+.ktto-h.d,.ktto-v.d{background:#2563eb}
+.ktto-hd{position:absolute;left:50%;transform:translateX(-50%);font-size:8.5px;line-height:10px;font-weight:700;letter-spacing:-.2px;padding:0 2px;border-radius:3px;background:rgba(255,255,255,.86);white-space:nowrap;font-variant-numeric:tabular-nums;pointer-events:none}
+.ktto-hd.h{color:#dc2626}
+.ktto-hd.d{color:#1d4ed8}
+@media (max-width:768px){
+  .ktto{grid-template-columns:38px repeat(7,minmax(0,1fr))}
+  .ktto-hd{font-size:8px;line-height:9px;letter-spacing:-.3px;padding:0 1px}
+}
+/* 08:00~12:00 펼치기·접기 줄 */
+.kw-morn{display:flex;align-items:center;gap:6px;padding:4px 12px 2px;flex:0 0 auto}
+.kmorn-btn{display:inline-flex;align-items:center;gap:5px;border:1px solid #e2e8f0;background:#f8fafc;border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:600;color:#475569;cursor:pointer;white-space:nowrap}
+.kmorn-btn:hover{background:#f1f5f9}
+.kmorn-btn.on{background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8}
+.kmorn-badge{background:#ffedd5;color:#c2410c;border:1px solid #fed7aa;border-radius:999px;padding:0 6px;font-size:10.5px;font-weight:700;line-height:15px}
+@media (max-width:768px){
+  .kw-morn{padding:4px 8px 0}
+  .kmorn-btn{font-size:11px;padding:3px 9px}
+}
+/* 방과후·돌봄 선택 줄과 시뮬레이션 블록 */
+.kw-aft{align-items:center;padding:2px 0 4px;border-bottom:1px solid #f1f3f4;margin-bottom:4px}
+.kw-aft .klbl{font-size:9.5px;color:var(--muted);text-align:right;padding-right:4px}
+.kafc{position:relative;min-width:0;padding:0 1px}
+.kafc::after{content:"▾";position:absolute;right:4px;top:50%;transform:translateY(-50%);font-size:8px;color:#059669;pointer-events:none}
+.kafs{width:100%;min-width:0;appearance:none;-webkit-appearance:none;font-family:inherit;font-size:10.5px;font-weight:700;color:#065f46;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:6px;padding:3px 12px 3px 4px;text-overflow:ellipsis;cursor:pointer}
+.kafs:focus{outline:2px solid var(--blue);outline-offset:1px}
+.kw-aftsum{display:flex;flex-wrap:wrap;gap:4px;padding:0 0 6px 46px}
+.kafchip{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:600;border-radius:999px;padding:2px 8px;border:1px solid transparent;white-space:nowrap}
+.kafchip b{font-weight:800}
+.kafchip.kfm{background:#d1fae5;color:#065f46;border-color:#6ee7b7}
+.kafchip.kdc{background:#fef3c7;color:#92400e;border-color:#fcd34d}
+.kafchip.kaf{background:#ede9fe;color:#5b21b6;border-color:#c4b5fd}
+.kaftb{position:absolute;left:1px;right:1px;display:flex;flex-direction:column;justify-content:center;border-radius:6px;padding:2px 3px;font-size:9.5px;line-height:1.2;overflow:hidden;box-sizing:border-box;pointer-events:none;z-index:1}
+.kaftb b{display:block;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kaftb span{display:block;font-size:8.5px;font-weight:600;white-space:nowrap;opacity:.92}
+.kaftb.kfm{background:rgba(167,243,208,.5);border:1.5px dashed #34d399;color:#065f46}
+.kaftb.kdc{background:rgba(253,230,138,.5);border:1.5px dashed #f59e0b;color:#92400e}
+.kaftb.kaf{background:rgba(233,213,255,.55);border:1.5px dashed #a855f7;color:#5b21b6}
+@media (max-width:768px){
+  .kw-aft .klbl{font-size:8.5px;padding-right:2px}
+  .kafs{font-size:8.5px;padding:2px 9px 2px 2px;border-radius:5px}
+  .kafc::after{right:2px;font-size:7px}
+  .kw-aftsum{padding-left:38px}
+  .kafchip{font-size:9px;padding:1px 6px}
+  .kaftb{font-size:8.5px;padding:1px 2px}
+  .kaftb span{font-size:7.5px}
+}
 .kblk.done,.kachip.done{background:#1e293b !important;color:#f8fafc !important;text-decoration:line-through;opacity:.92}
 .kitem.done .kti{text-decoration:line-through;color:#64748b}
 .kitem.done .kbar{background:#1e293b !important}
@@ -695,75 +750,60 @@ input[type=date],input[type=time]{font-family:inherit}
 .kcdot{width:24px;height:24px;border-radius:50%;border:2px solid transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
 .kcdot.auto{width:auto;padding:0 9px;border-radius:999px;background:#f1f5f9;color:#334155;border:1px solid #cbd5e1}
 .kcdot.on{border-color:#0f172a;box-shadow:0 0 0 2px #fff inset}
-.know{position:absolute;left:0;right:0;border-top:2px solid #ea4335;z-index:2;pointer-events:none}
+.know{position:absolute;left:0;right:0;border-top:2px solid #ea4335;z-index:3;pointer-events:none}
 .know::before{content:"";position:absolute;left:-4px;top:-4px;width:7px;height:7px;border-radius:50%;background:#ea4335}
 .kwhint{font-size:10.5px;color:var(--muted);padding:0 2px 6px}
 
-/* 육아: 시간표 탭 — 「4학년 담임 · 1학년」 시정표 비교 (토글로 껐다 켤 수 있음)
-   · OFF: 위 한 줄짜리 스위치만 남고 비교 패널은 DOM에서 사라집니다.
-   · ON : 학기(1·2학기)를 고르면 요일별 두 줄 타임라인과 하교 공백 띠가 나옵니다. */
+/* 육아: 시간표 탭 — 「하교 가로선」 (주간 시간표 위에 첫째·아빠 하교 시각을 계단식 선으로)
+   · OFF: 위 한 줄짜리 스위치만 남습니다(예전 가로 바 카드 판은 없앴습니다).
+   · ON : 주간 시간표 그리드 안에 빨강(첫째)·파랑(아빠) 두 줄이 그려집니다. */
 .ttc{flex:0 0 auto;display:flex;flex-direction:column;min-height:0;border-bottom:1px solid var(--line);background:#fff}
 .ttc[hidden]{display:none !important}
-.ttc-bar{display:flex;align-items:center;gap:8px;padding:6px 12px;flex:0 0 auto;min-width:0}
-.ttc-toggle{display:inline-flex;align-items:center;gap:7px;border:1px solid #e2e8f0;background:#f8fafc;border-radius:999px;padding:3px 5px 3px 10px;font-size:12px;font-weight:600;color:#334155;cursor:pointer;min-width:0;max-width:100%}
+.ttc-bar{display:flex;align-items:center;gap:7px;padding:5px 12px;flex:0 0 auto;min-width:0;flex-wrap:wrap}
+.ttc-toggle{display:inline-flex;align-items:center;gap:6px;border:1px solid #e2e8f0;background:#f8fafc;border-radius:999px;padding:3px 5px 3px 9px;font-size:12px;font-weight:600;color:#334155;cursor:pointer;min-width:0;flex:0 0 auto}
 .ttc-toggle:hover{background:#f1f5f9}
-.ttc-toggle .em{font-size:13px;line-height:1}
-.ttc-toggle .tx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ttc-sw{position:relative;flex:0 0 34px;width:34px;height:19px;border-radius:999px;background:#cbd5e1;transition:background .16s}
-.ttc-sw i{position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.3);transition:transform .16s}
+.ttc-toggle .em{font-size:12px;line-height:1}
+.ttc-toggle .tx{white-space:nowrap}
+.ttc-sw{position:relative;flex:0 0 32px;width:32px;height:18px;border-radius:999px;background:#cbd5e1;transition:background .16s}
+.ttc-sw i{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.3);transition:transform .16s}
 .ttc-toggle[aria-checked="true"]{background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8}
 .ttc-toggle[aria-checked="true"] .ttc-sw{background:#2563eb}
-.ttc-toggle[aria-checked="true"] .ttc-sw i{transform:translateX(15px)}
-.ttc-toggle:focus-visible,.ttc-seg button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-.ttc-seg{display:inline-flex;background:#f1f5f9;border-radius:8px;padding:2px;margin-left:auto;flex:0 0 auto}
-.ttc-seg button{border:0;background:transparent;padding:3px 10px;border-radius:6px;font-size:11.5px;font-weight:600;color:#64748b;cursor:pointer}
-.ttc-seg button.on{background:#fff;color:#0f172a;box-shadow:0 1px 2px rgba(0,0,0,.08)}
-.ttc-body{flex:0 1 auto;min-height:0;max-height:min(38vh,340px);overflow:auto;padding:0 12px 10px}
-.ttc-sum{font-size:11.5px;color:#475569;line-height:1.55;padding:0 0 8px}
-.ttc-sum b{color:#c2410c;font-weight:700}
-.ttc-sumgrp{white-space:nowrap}
-.ttc-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(266px,1fr));gap:8px}
-.ttc-card{--lbl:44px;--end:40px;border:1px solid #e2e8f0;border-radius:10px;padding:6px 8px 3px;background:#fff;min-width:0}
-.ttc-card.today{border-color:#bfdbfe;background:#f8fbff;box-shadow:0 0 0 1px #bfdbfe inset}
-.ttc-ch{display:flex;align-items:center;gap:6px;margin-bottom:5px;min-width:0}
-.ttc-ch b{font-size:12.5px;color:#0f172a;font-weight:700}
-.ttc-gap{margin-left:auto;font-size:10px;font-weight:700;line-height:16px;padding:1px 7px;border-radius:999px;white-space:nowrap;flex:0 0 auto;background:#fff7ed;color:#c2410c;border:1px solid #fed7aa}
-.ttc-gap.same{background:#ecfdf5;color:#047857;border-color:#a7f3d0}
-.ttc-gap.near{background:#f8fafc;color:#475569;border-color:#e2e8f0}
-.ttc-rows{position:relative}
-.ttc-row{display:grid;grid-template-columns:var(--lbl) minmax(0,1fr) var(--end);align-items:center;height:21px}
-.ttc-row+.ttc-row{margin-top:3px}
-.ttc-who{font-size:9.5px;font-weight:700;color:#334155;line-height:1.15;overflow:hidden;white-space:nowrap}
-.ttc-who i{font-style:normal;font-weight:500;color:#94a3b8;font-size:8.5px}
-.ttc-track{position:relative;height:17px;border-radius:5px;background:#f8fafc}
-.ttc-blk{position:absolute;top:0;bottom:0;z-index:2;border-radius:4px;border:1px solid transparent;font-size:8.5px;line-height:15px;padding:0 2px;overflow:hidden;white-space:nowrap;text-align:center}
-.ttc-blk.lesson{background:#dbeafe;border-color:#bfdbfe;color:#1e40af;font-weight:600}
-.ttc-blk.lunch{background:#fef3c7;border-color:#fde68a;color:#92400e;font-weight:600}
-.ttc-blk.tidy{background:#cbd5e1;border-color:#b6c2d1;padding:0;font-size:0}
-.ttc-flag{position:absolute;top:-2px;bottom:-2px;z-index:3;width:2px;margin-left:-1px;border-radius:2px;background:#0f172a;opacity:.85}
-.ttc-row.g1 .ttc-flag{background:#475569}
-.ttc-end{text-align:right;font-size:10px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums;padding-left:3px;white-space:nowrap}
-.ttc-over{position:absolute;inset:0;z-index:1;display:grid;grid-template-columns:var(--lbl) minmax(0,1fr) var(--end);pointer-events:none}
-.ttc-lay{position:relative}
-.ttc-band{position:absolute;top:0;bottom:0;border-radius:3px;background:rgba(249,115,22,.16);border-left:1px dashed #fb923c;border-right:1px dashed #fb923c}
-.ttc-axis{display:grid;grid-template-columns:var(--lbl) minmax(0,1fr) var(--end);margin-top:3px}
-.ttc-axis .sp{position:relative;height:10px}
-.ttc-axis .sp i{position:absolute;top:0;transform:translateX(-50%);font-style:normal;font-size:8px;color:#9aa6b5;white-space:nowrap}
-.ttc-legend{display:flex;flex-wrap:wrap;gap:9px;font-size:10px;color:#64748b;padding:8px 0 0}
-.ttc-legend span{display:inline-flex;align-items:center;gap:4px}
-.ttc-legend i{width:9px;height:9px;border-radius:2px;display:inline-block;border:1px solid transparent}
-.ttc-note{font-size:10px;color:#94a3b8;margin:6px 0 0;line-height:1.5}
-@media (min-width:1000px){
-  .ttc-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .ttc-seg{margin-left:6px}
-}
+.ttc-toggle[aria-checked="true"] .ttc-sw i{transform:translateX(14px)}
+.ttc-toggle:focus-visible,.ttc-edit:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.ttc-leg{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:#334155;white-space:nowrap;flex:0 0 auto}
+.ttc-leg i{width:14px;height:3px;border-radius:2px;display:inline-block}
+.ttc-leg.off{opacity:.45}
+.ttc-edit{margin-left:auto;display:inline-flex;align-items:center;gap:4px;border:1px solid #e2e8f0;background:#fff;border-radius:999px;padding:4px 10px 4px 8px;font-size:11.5px;font-weight:600;color:#334155;cursor:pointer;white-space:nowrap;flex:0 0 auto}
+.ttc-edit:hover{background:#f8fafc;border-color:#cbd5e1}
+.ttc-edit svg{width:12px;height:12px;fill:currentColor}
 @media (max-width:768px){
   .ttc-bar{padding:5px 10px;gap:6px}
   .ttc-toggle .tx{font-size:11.5px}
-  .ttc-body{padding:0 10px 8px;max-height:min(42vh,330px)}
-  .ttc-cards{grid-template-columns:minmax(0,1fr)}
-  .ttc-card{--lbl:40px;--end:38px}
+  .ttc-leg{font-size:10.5px;gap:3px}
+  .ttc-leg i{width:12px}
+  .ttc-edit{padding:4px 8px 4px 7px;font-size:11px}
 }
+
+/* 하교 가로선 시간 설정 창 */
+.ttm-card{max-width:400px;width:100%}
+.ttm-head{display:flex;align-items:center;gap:8px;padding:14px 16px 4px}
+.ttm-head h2{font-size:16px;font-weight:700;margin:0;flex:1 1 auto;color:#0f172a}
+.ttm-sub{font-size:11.5px;color:#64748b;margin:0;padding:0 16px 8px}
+.ttm-presets{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 10px}
+.ttm-preset,.ttm-clear{border:1px solid #dbe3ec;background:#f8fafc;border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:600;color:#334155;cursor:pointer}
+.ttm-preset:hover{background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8}
+.ttm-clear{margin-left:auto;color:#b91c1c;border-color:#fecaca;background:#fef2f2}
+.ttm-rows{display:flex;flex-direction:column;gap:6px;padding:0 16px 4px;max-height:46vh;overflow-y:auto}
+.ttm-row{display:grid;grid-template-columns:26px minmax(0,1fr) minmax(0,1fr);align-items:center;gap:6px}
+.ttm-day{font-size:13px;font-weight:700;color:#0f172a;text-align:center}
+.ttm-f{display:flex;align-items:center;gap:5px;min-width:0;border:1px solid #e2e8f0;border-radius:8px;padding:3px 6px;background:#fff}
+.ttm-f span{font-size:10.5px;font-weight:700;white-space:nowrap;flex:0 0 auto}
+.ttm-f.h span{color:#dc2626}
+.ttm-f.d span{color:#1d4ed8}
+.ttm-f input{flex:1 1 auto;min-width:0;width:100%;border:0;outline:0;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:#0f172a;background:transparent;padding:2px 0}
+.ttm-f:focus-within{border-color:#93c5fd;box-shadow:0 0 0 2px rgba(59,130,246,.15)}
+.ttm-hint{font-size:10.5px;color:#94a3b8;line-height:1.5;margin:8px 0 0;padding:0 16px}
+.ttm-foot{display:flex;justify-content:flex-end;gap:6px;padding:10px 14px 14px}
 
 /* 육아: 편집 창 */
 .kpickrow{display:flex;gap:6px;flex-wrap:wrap}
@@ -1577,6 +1617,28 @@ body.tab-kids .sidebar{display:none}
   </div>
 </div>
 
+<!-- 하교 가로선 시간 설정 -->
+<div class="modal" id="ttModal" hidden>
+  <div class="modal-card ttm-card" role="dialog" aria-modal="true" aria-labelledby="ttmTitle">
+    <div class="ttm-head">
+      <h2 id="ttmTitle">하교 가로선 시간 설정</h2>
+      <button type="button" class="icon-btn" id="ttmClose" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+    </div>
+    <p class="ttm-sub" id="ttmWeek"></p>
+    <div class="ttm-presets">
+      <button type="button" class="ttm-preset" id="ttmPreset1" data-ttpreset="1">1학기 기본값</button>
+      <button type="button" class="ttm-preset" id="ttmPreset2" data-ttpreset="2">2학기 기본값</button>
+      <button type="button" class="ttm-clear" id="ttmClear">비우기</button>
+    </div>
+    <div class="ttm-rows" id="ttmRows"></div>
+    <p class="ttm-hint">비운 요일은 가로선을 숨겨요. 저장하면 이 주간만 · 이 주간 및 향후 · 모든 주간 중에서 적용 범위를 고릅니다.</p>
+    <div class="ttm-foot">
+      <button type="button" class="btn text" id="ttmCancel">취소</button>
+      <button type="button" class="btn primary" id="ttmSave">저장</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast"></div>
 <div id="toastAction" role="status" aria-live="polite" hidden><span id="taMsg"></span><button type="button" id="taBtn">실행 취소</button></div>
 
@@ -1656,7 +1718,7 @@ body.tab-kids .sidebar{display:none}
 
 <script>
 /* =====================================================================
-   내 캘린더 — 단일 파일 앱 (v2.2.1)
+   내 캘린더 — 단일 파일 앱 (v2.3.0)
    개인 캘린더 + 육아 홈·시간표(아이 일정·준비물·학원 시간표)를 한 앱에 담았습니다.
    아래쪽 탭으로 👶 육아 홈 · 🗓️ 시간표 · 📅 개인 캘린더를 오갑니다.
    저장: Firebase Firestore(실시간, Google 로그인 단독 잠금) / 비공개 구글 시트(App) / 이 브라우저.
@@ -1743,8 +1805,9 @@ function evColor(ev, cal, occDate){
   return (ev && ev.color) || (cal && cal.color) || '#039be5';
 }
 const PREFS = {weekStart:0, appTitle:'내 캘린더', appTitleUpdatedAt:'', showKidsInCal:false,
-  /* 시간표 탭 「4학년·1학년 시정표 비교」 스위치·학기 선택 (이 기기 + 클라우드 설정에 함께 남김) */
-  ttCompare:false, ttTerm:'1', ttUpdatedAt:''};
+  /* 시간표 탭 「하교 가로선」 스위치·규칙 (이 기기 + 클라우드 설정에 함께 남김)
+     ttRules: 기본 규칙(base) + 이 주간 및 향후(fromWeeks) + 이 주간만(overrides) */
+  ttCompare:false, ttTerm:'1', ttUpdatedAt:'', ttRules:null, ttRulesUpdatedAt:'', ttAft:null};
 let TODAY = startOfDay(new Date());
 /* 자정을 넘겨 앱을 켜 두어도 '오늘'이 어제로 남지 않도록 다시 계산합니다. */
 function refreshToday(){
@@ -1832,6 +1895,9 @@ function loadLocal(){
     if(typeof p.ttCompare==='boolean') PREFS.ttCompare=p.ttCompare;
     if(p.ttTerm==='1'||p.ttTerm==='2') PREFS.ttTerm=p.ttTerm;
     if(typeof p.ttUpdatedAt==='string') PREFS.ttUpdatedAt=p.ttUpdatedAt;
+    if(p.ttRules&&typeof p.ttRules==='object') PREFS.ttRules=p.ttRules;
+    if(typeof p.ttRulesUpdatedAt==='string') PREFS.ttRulesUpdatedAt=p.ttRulesUpdatedAt;
+    if(p.ttAft&&typeof p.ttAft==='object') PREFS.ttAft=p.ttAft;
   }catch(e){}
 }
 
@@ -4392,7 +4458,7 @@ function openSettings(){
   $('#setWeekStart').value=String(PREFS.weekStart);
   $('#setAppTitle').value=PREFS.appTitle||'내 캘린더';
   const nCnt=noticeAll().length;
-  $('#setVersion').textContent='내 캘린더 v2.2.1 · 일정 '+state.events.length+'개'+(nCnt?' · 공지 '+nCnt+'개':'')+' · 캘린더 '+state.cals.length+'개 · 육아 일정 '+kidData.events.length+'개'+(fbMode()?' · Firebase 실시간 동기화':'');
+  $('#setVersion').textContent='내 캘린더 v2.3.0 · 일정 '+state.events.length+'개'+(nCnt?' · 공지 '+nCnt+'개':'')+' · 캘린더 '+state.cals.length+'개 · 육아 일정 '+kidData.events.length+'개'+(fbMode()?' · Firebase 실시간 동기화':'');
   fbFillConfig();
   renderKidsSettings();
   setMsg(''); setSyncInfo();
@@ -4506,8 +4572,8 @@ const KLS={events:'pcal.kids.events.v1',kids:'pcal.kids.kids.v1',pending:'pcal.k
 function loadKidExpand(){
   try{
     const o=JSON.parse(localStorage.getItem(KLS.expand)||'{}');
-    return {months:(o&&o.months&&typeof o.months==='object')?o.months:{}, weeks:(o&&o.weeks&&typeof o.weeks==='object')?o.weeks:{}};
-  }catch(err){ return {months:{},weeks:{}}; }
+    return {months:(o&&o.months&&typeof o.months==='object')?o.months:{}, weeks:(o&&o.weeks&&typeof o.weeks==='object')?o.weeks:{}, morning:!!(o&&o.morning)};
+  }catch(err){ return {months:{},weeks:{},morning:false}; }
 }
 function saveKidExpand(exp){
   try{ localStorage.setItem(KLS.expand,JSON.stringify(exp)); }catch(err){}
@@ -5090,8 +5156,9 @@ function renderKidWeek(overrideKh){
   const exp=loadKidExpand();
   const isMonthExp=!!exp.months[mKey], isWeekExp=!!exp.weeks[ws];
   const isExpanded=isMonthExp||isWeekExp;
+  const isMorning=!!exp.morning;                  // 08:00~12:00 펼침(기본은 12:00~만)
   const kh=isExpanded?52:(overrideKh||68);
-  let minH=isExpanded?8:12, maxH=isExpanded?21:18;
+  let minH=isExpanded?8:(isMorning?8:12), maxH=isExpanded?21:18;
   if(isExpanded){
     occ.forEach(function(o){
       if(o.ev.allDay||!o.ev.start) return;
@@ -5102,10 +5169,22 @@ function renderKidWeek(overrideKh){
   }
   const totalH=(maxH-minH)*kh;
   const today=kToday();
+  let mCount=0;
+  occ.forEach(function(o){
+    if(o.ev.allDay||!o.ev.start) return;
+    const s=kToVal(o.ev.start), e=o.ev.end?kToVal(o.ev.end):s+60;
+    if(s<12*60 && e>8*60) mCount++;
+  });
   let h='<div class="kw-head"><button class="icon-btn sm" data-kweek="-1" aria-label="이전 주"><svg viewBox="0 0 24 24"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg></button>'
     +'<span class="kw-range">'+kLabel(ws)+' – '+kLabel(we)+'</span>'
     +'<button class="icon-btn sm" data-kweek="1" aria-label="다음 주"><svg viewBox="0 0 24 24"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></button>'
     +'<span class="kgrow"></span><button class="btn text sm" data-kweek="0">이번 주</button></div>';
+  if(!isExpanded){
+    h+='<div class="kw-morn"><button type="button" class="kmorn-btn'+(isMorning?' on':'')+'" data-kmorning="1" aria-expanded="'+(isMorning?'true':'false')+'">'
+      +(isMorning?'▴ 08:00~12:00 접기':'▾ 08:00~12:00 펼치기')
+      +(!isMorning && mCount ? '<span class="kmorn-badge">오전 일정 '+mCount+'건</span>' : '')
+      +'</button></div>';
+  }
   h+='<div class="kw-scroll">';
   h+='<div class="kwg kw-headrow"><div></div>';
   for(let i=0;i<7;i++){
@@ -5113,6 +5192,35 @@ function renderKidWeek(overrideKh){
     h+='<button class="khcell'+(d===today?' today':'')+(dw===0?' sun':'')+'" data-khead="'+d+'"><i>'+WD[dw]+'</i><b>'+(+d.slice(8,10))+'</b></button>';
   }
   h+='</div>';
+  /* 하교 가로선 ON일 때 요일 칸 위에 방과후·돌봄 선택 줄 (그 주 첫째 하교 시각 기준) */
+  const ttWeekDays=PREFS.ttCompare?ttRulesForWeek(ws):null;
+  if(PREFS.ttCompare){
+    const aft=ttAftState();
+    h+='<div class="kwg kw-aft" role="group" aria-label="방과후·돌봄 선택"><div class="klbl">방과후</div>';
+    for(let c=0;c<7;c++){
+      const key=c<TT_DAYS.length?TT_DAYS[c][0]:null;
+      if(!key){ h+='<div></div>'; continue; }
+      const list=TT_AFTER[key]||[], cur=aft[key]||'';
+      h+='<div class="kafc"><select class="kafs" data-kaftday="'+key+'" aria-label="'+WD[c]+'요일 방과후·돌봄 선택">'
+        +'<option value=""'+(cur===''?' selected':'')+'>선택 안 함</option>'
+        +'<option value="care"'+(cur==='care'?' selected':'')+'>초1,2 맞춤형 (80분·무료)</option>'
+        +'<option value="dol"'+(cur==='dol'?' selected':'')+'>돌봄교실 (하교~17:00)</option>'
+        +'<option value="__sep" disabled>── 방과후학교 ──</option>'
+        +list.map(function(a){ return '<option value="'+esc(a.id)+'"'+(a.id===cur?' selected':'')+'>'+esc(a.name+' ('+a.start+'~'+a.end+')')+'</option>'; }).join('')
+        +'</select></div>';
+    }
+    h+='</div>';
+    const chips=[];
+    TT_DAYS.forEach(function(x){
+      const sel=aft[x[0]]; if(!sel) return;
+      const seg=ttAftSeg(x[0],sel,ttWeekDays); if(!seg) return;
+      const txt=sel==='care'?('초1,2 맞춤형 · 80분 · 무료 · '+seg.st+'~'+seg.en)
+        :sel==='dol'?('돌봄교실 · '+seg.st+'~'+seg.en)
+        :(seg.name+' · 수강료 '+seg.fee);
+      chips.push('<span class="kafchip '+seg.cls+'" title="'+esc(seg.tip)+'"><b>'+x[1]+'</b> '+esc(txt)+'</span>');
+    });
+    if(chips.length) h+='<div class="kw-aftsum">'+chips.join('')+'</div>';
+  }
 
   const allDayOcc=occ.filter(function(o){ return o.ev.allDay||!o.ev.start; });
   const calOcc=occList(parseYMD(ws),addDays(parseYMD(we),1),{noKids:true});
@@ -5140,7 +5248,7 @@ function renderKidWeek(overrideKh){
     h+='</div>';
   }
 
-  h+='<div class="kwg kwbody" data-minh="'+minH+'" data-kh="'+kh+'" style="height:'+totalH+'px"><div class="ktimes">';
+  h+='<div class="kwg kwbody" data-minh="'+minH+'" data-kh="'+kh+'" data-week="'+ws+'" style="height:'+totalH+'px"><div class="ktimes">';
   for(let hr=minH;hr<maxH;hr++) h+='<span class="khl" style="top:'+((hr-minH)*kh)+'px'+(hr===minH?';transform:none':'')+'">'+pad(hr)+':00</span>';
   h+='</div>';
   for(let c=0;c<7;c++){
@@ -5171,6 +5279,17 @@ function renderKidWeek(overrideKh){
       h+='<div class="kline" style="top:'+((hr-minH)*kh)+'px"></div>';
       h+='<div class="kline half" style="top:'+((hr-minH)*kh+kh/2)+'px"></div>';
     }
+    /* 방과후·맞춤형·돌봄 시뮬레이션 블록 — 실제 일정이 아니므로 pointer-events:none, 가로선 아래·일정 위 */
+    if(PREFS.ttCompare && c<TT_DAYS.length){
+      const seg=ttAftSeg(TT_DAYS[c][0], ttAftState()[TT_DAYS[c][0]], ttWeekDays);
+      if(seg){
+        let s0=Math.max(seg.s,minH*60), e0=Math.min(seg.e,maxH*60);
+        if(e0>s0){
+          const top=(s0-minH*60)/60*kh, hgt=Math.max(16,(e0-s0)/60*kh-2);
+          h+='<div class="kaftb '+seg.cls+'" style="top:'+top.toFixed(1)+'px;height:'+hgt.toFixed(1)+'px" title="'+esc(seg.tip)+'"><b>'+esc(seg.name)+'</b><span>'+esc(seg.st+'~'+seg.en)+'</span></div>';
+        }
+      }
+    }
     bars.forEach(function(b){
       const top=(b.s-minH*60)/60*kh, hgt=Math.max(19,(b.e-b.s)/60*kh-2);
       const w=100/ncol, left=b.col*w;
@@ -5183,6 +5302,7 @@ function renderKidWeek(overrideKh){
     }
     h+='</div>';
   }
+  if(PREFS.ttCompare) h+=ttOverlayHTML(ws,minH,maxH,kh);
   h+='</div></div>';
   el.innerHTML=h;
   if(!isExpanded && !overrideKh){
@@ -5191,17 +5311,23 @@ function renderKidWeek(overrideKh){
     const adEl=el.querySelector('.kwallday');
     if(scr && scr.clientHeight>0){
       const avail=scr.clientHeight-(hrEl?hrEl.offsetHeight:0)-(adEl?adEl.offsetHeight:0)-26;
-      const fit=Math.max(44,Math.min(92,Math.floor(avail/6)));
+      const fit=Math.max(44,Math.min(92,Math.floor(avail/(maxH-minH))));
       if(Math.abs(fit-kh)>=2) renderKidWeek(fit);
     }
   }
 }
 
-/* ------------------------------------------------------------ 육아: 「4학년 담임 · 1학년」 시정표 비교
-   공개 저장소이므로 학교명·실명은 넣지 않고 「4학년 담임」·「1학년」으로만 표기합니다.
-   2026학년도 초등 시정표 기준이고, 비교에 필요한 점심·오후 수업·하교만 그립니다. */
-const TT_AXIS=[685,880];             // 막대 좌표의 양 끝 (11:25 ~ 14:40)
-const TT_WEEK=[1,2,3,4,5];           // 월~금
+/* ------------------------------------------------------------ 육아: 「하교 가로선」
+   주간 시간표(월~금) 위에 첫째(빨강)·아빠(파랑) 하교 시각을 계단식 두 줄로 그립니다.
+   공개 저장소이므로 학교명·실명은 넣지 않고 「첫째」·「아빠」로만 표기합니다.
+   1학기/2학기 시각은 2026학년도 초등 시정표 기준이고, 시간 설정 창의 프리셋 버튼으로 불러옵니다.
+   규칙은 반복 일정과 같은 범위 구조입니다 —
+     · base      : 모든 주간의 기본 규칙
+     · fromWeeks : '이 주간 및 향후' 변경점 [{from:'YYYY-MM-DD', days:{...}}] (날짜 오름차순)
+     · overrides : '이 주간만' 예외 {'YYYY-MM-DD': {days:{...}}} — 삭제 마스킹은 {deleted:true}
+   특정 주간(그 주 월요일 키)의 표시 값: overrides → fromWeeks(가장 최근 from<=weekKey) → base */
+const TT_DAYS=[['mon','월'],['tue','화'],['wed','수'],['thu','목'],['fri','금']];
+const TT_DWKEY={1:'mon',2:'tue',3:'wed',4:'thu',5:'fri'};
 function ttHM(m){ m=Math.max(0,Math.round(m)); return pad(Math.floor(m/60))+':'+pad(m%60); }
 function ttPlan(dw,term){
   const six=(dw===2);                             // 화요일만 6교시
@@ -5220,83 +5346,266 @@ function ttPlan(dw,term){
     : [{s:690,e:730,k:'lesson',t:'4교시'},{s:730,e:780,k:'lunch',t:'점심'},{s:780,e:820,k:'lesson',t:'5교시'},{s:820,e:825,k:'tidy',t:'종례'}]};
   return {dw:dw, me:me, g1:g1, gap:me.end-g1.end};
 }
-function ttPos(m){
-  const span=TT_AXIS[1]-TT_AXIS[0];
-  return ((m-TT_AXIS[0])/span*100);
+function ttNormTime(v){
+  const m=/^(\d{1,2}):(\d{2})$/.exec(String(v==null?'':v).trim());
+  if(!m) return '';
+  const hh=+m[1], mm=+m[2];
+  if(hh<0||hh>23||mm<0||mm>59) return '';
+  return pad(hh)+':'+pad(mm);
 }
-function ttTrackHTML(p){
-  let h='';
-  (p.blocks||[]).forEach(function(b){
-    h+='<span class="ttc-blk '+b.k+'" style="left:'+ttPos(b.s).toFixed(3)+'%;width:'+((b.e-b.s)/(TT_AXIS[1]-TT_AXIS[0])*100).toFixed(3)+'%" title="'+esc(b.t+' '+ttHM(b.s)+'~'+ttHM(b.e))+'" aria-label="'+esc(b.t+' '+ttHM(b.s)+'~'+ttHM(b.e))+'" role="img">'+esc(b.t)+'</span>';
+function ttEmptyDays(){ const o={}; TT_DAYS.forEach(function(x){ o[x[0]]={h:'',d:''}; }); return o; }
+function ttNormDays(src){
+  const o=ttEmptyDays();
+  if(!src||typeof src!=='object') return o;
+  TT_DAYS.forEach(function(x){
+    const v=src[x[0]];
+    if(v&&typeof v==='object') o[x[0]]={h:ttNormTime(v.h), d:ttNormTime(v.d)};
   });
-  h+='<span class="ttc-flag" style="left:'+ttPos(p.end).toFixed(3)+'%"></span>';
+  return o;
+}
+function ttDaysEmpty(d){ return !d || TT_DAYS.every(function(x){ const v=d[x[0]]||{}; return !v.h && !v.d; }); }
+/* 확정한 실제 기본 하교 시각(2026-12) — base 초기값이자 1·2학기 기본값.
+   월·금: 첫째 12:40 / 아빠 13:40 · 화: 13:40 / 14:30 · 수·목: 둘 다 13:40 */
+const TT_CONFIRMED={
+  mon:{h:'12:40', d:'13:40'},
+  tue:{h:'13:40', d:'14:30'},
+  wed:{h:'13:40', d:'13:40'},
+  thu:{h:'13:40', d:'13:40'},
+  fri:{h:'12:40', d:'13:40'}
+};
+function ttPresetDays(term){ return ttNormDays(TT_CONFIRMED); }
+
+/* 2026학년도 2학기 방과후학교 — 1~2학년 1부(정규 직후) 과목.
+   2026-07-20 가정통신문 「방과후학교 프로그램」 표에서 요일별로 1~2학년 대상(3학년 전용 제외) 1부만 옮겼습니다.
+   (수강료 = 강사료 16/18주분, 괄호 안은 월 할부) */
+const TT_AFTER={
+  mon:[
+    {id:'mon-cpa1', name:'컴퓨터A(기초1)', part:'1반', grades:'1학년', start:'13:00', end:'14:10', fee:'125,100원(월 27,800원)', mat:'14,000원(마린북스)', room:'컴퓨터실1(본관4층)'},
+    {id:'mon-mensa', name:'멘사보드게임', part:'1반', grades:'1~2학년', start:'13:50', end:'15:00', fee:'136,080원(월 30,240원)', mat:'27,000원(월 6,000원)', room:'3-11반'},
+    {id:'mon-sciA', name:'창의과학A', part:'1반', grades:'1~2학년', start:'13:50', end:'15:00', fee:'125,100원(월 27,800원)', mat:'99,000원(월 22,000원)', room:'3-8반'},
+    {id:'mon-gayageum', name:'가야금', part:'1반', grades:'1~4학년', start:'14:00', end:'15:10', fee:'174,240원(월 38,720원)', mat:'없음(악기·악보 무료 대여)', room:'다목적실(신관2층)'}
+  ],
+  tue:[
+    {id:'tue-nori', name:'놀이교실', part:'1반', grades:'1~2학년', start:'13:50', end:'15:00', fee:'38,700원(월 8,600원)', mat:'없음', room:'놀이활동실(신관2층)'},
+    {id:'tue-nonsul', name:'논술', part:'1반', grades:'1~2학년', start:'13:50', end:'15:00', fee:'125,100원(월 27,800원)', mat:'없음', room:'2-8반'},
+    {id:'tue-magic', name:'마술', part:'1반', grades:'1~2학년', start:'13:50', end:'15:00', fee:'125,100원(월 27,800원)', mat:'67,500원(월 15,000원)', room:'2-7반'},
+    {id:'tue-baduk', name:'바둑', part:'1반', grades:'1~2학년', start:'13:50', end:'15:00', fee:'125,100원(월 27,800원)', mat:'39,000원(3권)', room:'2-5반'},
+    {id:'tue-sciC', name:'창의과학C', part:'1반', grades:'1~2학년', start:'13:50', end:'15:00', fee:'125,100원(월 27,800원)', mat:'99,000원(월 22,000원)', room:'2-9반'},
+    {id:'tue-compB', name:'컴퓨터B(마인크래프트 코딩·진로체험)', part:'1반', grades:'1~2학년', start:'13:50', end:'15:00', fee:'125,100원(월 27,800원)', mat:'22,000원(복포유)', room:'컴퓨터실1(본관4층)'},
+    {id:'tue-clay', name:'클레이아트', part:'1반', grades:'1~2학년', start:'13:50', end:'15:00', fee:'125,100원(월 27,800원)', mat:'81,000원(월 18,000원)', room:'2-6반'}
+  ],
+  wed:[
+    {id:'wed-dance', name:'방송댄스', part:'1반', grades:'1~2학년', start:'13:50', end:'15:00', fee:'136,080원(월 30,240원)', mat:'없음', room:'다목적실(신관2층)'},
+    {id:'wed-rope', name:'음악줄넘기', part:'1반', grades:'1~2학년', start:'13:50', end:'15:00', fee:'136,080원(월 30,240원)', mat:'줄넘기 개별 준비', room:'체육관(신관4층)'},
+    {id:'wed-sciB', name:'창의과학B', part:'1반', grades:'1~2학년', start:'13:50', end:'15:00', fee:'125,100원(월 27,800원)', mat:'99,000원(월 22,000원)', room:'과학실1(본관5층)'},
+    {id:'wed-flute', name:'플루트', part:'1반', grades:'1~6학년', start:'13:50', end:'15:00', fee:'174,240원(월 38,720원)', mat:'악기 및 교재 개별 준비', room:'컴퓨터실2(신관3층)'}
+  ],
+  thu:[
+    {id:'thu-nori', name:'놀이교실', part:'2반', grades:'1~2학년', start:'13:50', end:'15:00', fee:'38,700원(월 8,600원)', mat:'없음', room:'놀이활동실(신관2층)'},
+    {id:'thu-robot', name:'로봇과학', part:'2반', grades:'1~2학년', start:'13:50', end:'15:00', fee:'125,100원(월 27,800원)', mat:'규보 1~4단계 81,000원 / 메타 1~4단계 88,000원 / 메타 5단계 이상 96,000원', room:'3-3반'},
+    {id:'thu-mensa', name:'멘사보드게임', part:'3반', grades:'1~2학년', start:'13:50', end:'15:00', fee:'136,080원(월 30,240원)', mat:'27,000원(월 6,000원)', room:'3-5반'},
+    {id:'thu-baduk', name:'바둑', part:'3반', grades:'1~3학년', start:'13:50', end:'15:00', fee:'125,100원(월 27,800원)', mat:'39,000원(3권)', room:'2-4반'},
+    {id:'thu-violin', name:'바이올린', part:'2반', grades:'1~4학년', start:'13:50', end:'15:00', fee:'174,240원(월 38,720원)', mat:'악기 및 교재 개별 준비', room:'3-6반'},
+    {id:'thu-history', name:'역사교실', part:'2반', grades:'1~2학년', start:'13:50', end:'15:00', fee:'125,100원(월 27,800원)', mat:'78,000원(월 17,000원)', room:'2-3반'},
+    {id:'thu-sciA', name:'창의과학A', part:'3반', grades:'1~2학년', start:'13:50', end:'15:00', fee:'125,100원(월 27,800원)', mat:'99,000원(월 22,000원)', room:'3-9반'},
+    {id:'thu-compB', name:'컴퓨터B(마인크래프트 코딩·진로체험)', part:'3반', grades:'1~2학년', start:'13:50', end:'15:00', fee:'125,100원(월 27,800원)', mat:'22,000원(복포유)', room:'컴퓨터실1(본관4층)'}
+  ],
+  fri:[
+    {id:'fri-eng1', name:'놀이영어(초급)', part:'1반', grades:'1~2학년', start:'13:00', end:'14:10', fee:'111,200원(월 27,800원)', mat:'16,400원(phonics show 2·readers 2)', room:'1-6반'},
+    {id:'fri-eng2', name:'놀이영어(중급)', part:'2반', grades:'1~2학년', start:'14:20', end:'15:30', fee:'111,200원(월 27,800원)', mat:'14,400원(Bricks Reading)', room:'1-6반'},
+    {id:'fri-robot', name:'로봇과학', part:'4반', grades:'1~2학년', start:'13:00', end:'14:10', fee:'111,200원(월 27,800원)', mat:'규보 1~4단계 81,000원 / 메타 1~4단계 88,000원 / 메타 5단계 이상 96,000원', room:'1-5반'},
+    {id:'fri-beads', name:'비즈공예&레진아트', part:'1반', grades:'1~2학년', start:'13:00', end:'14:10', fee:'111,200원(월 27,800원)', mat:'88,000원(월 22,000원)', room:'2-2반'},
+    {id:'fri-jusan', name:'브레인 업! 주산(심산)랩', part:'1반', grades:'1~2학년', start:'13:00', end:'14:10', fee:'144,800원(월 36,200원)', mat:'수준별 교재비 포함(교구 심산판·주판 개별 준비)', room:'1-3반'},
+    {id:'fri-sciC', name:'창의과학C', part:'3반', grades:'1~2학년', start:'13:00', end:'14:10', fee:'111,200원(월 27,800원)', mat:'88,000원(월 22,000원)', room:'과학실1(본관5층)'},
+    {id:'fri-art', name:'창의미술', part:'2반', grades:'1~2학년', start:'13:00', end:'14:10', fee:'111,200원(월 27,800원)', mat:'28,000원(월 7,000원)', room:'1-2반'},
+    {id:'fri-cpa2', name:'컴퓨터A(기본2)', part:'5반', grades:'1~2학년', start:'13:00', end:'14:10', fee:'111,200원(월 27,800원)', mat:'14,000원(마린북스) + 교구 60,000원(월 15,000원)', room:'컴퓨터실1(본관4층)'}
+  ]
+};
+function ttEmptyAft(){ const o={}; TT_DAYS.forEach(function(x){ o[x[0]]=''; }); return o; }
+function ttAftFind(day,id){ if(!id) return null; const l=TT_AFTER[day]||[]; for(let i=0;i<l.length;i++) if(l[i].id===id) return l[i]; return null; }
+function ttNormAft(o){
+  const out=ttEmptyAft();
+  if(!o||typeof o!=='object') return out;
+  TT_DAYS.forEach(function(x){
+    const d=x[0], v=String(o[d]==null?'':o[d]);
+    if(v==='care'||v==='dol') out[d]=v;
+    else if(ttAftFind(d,v)) out[d]=v;
+  });
+  return out;
+}
+function ttAftState(){
+  if(!PREFS.ttAft||typeof PREFS.ttAft!=='object') PREFS.ttAft=ttEmptyAft();
+  else PREFS.ttAft=ttNormAft(PREFS.ttAft);
+  return PREFS.ttAft;
+}
+function ttSetAft(day, id){
+  const aft=ttAftState();
+  if(!TT_DWKEY_INV[day]) return;
+  const v=String(id||'');
+  aft[day]=(v==='care'||v==='dol')?v:(ttAftFind(day,v)?v:'');
+  PREFS.ttAft=aft;
+  PREFS.ttUpdatedAt=new Date().toISOString();
+  persistLocal(); fbSaveUiCfg();
+  if(state.tab==='kidWeek') renderKidWeek();
+}
+const TT_DWKEY_INV={mon:1,tue:2,wed:3,thu:4,fri:5};
+/* 선택한 요일의 방과후/맞춤형/돌봄 시간 구간 */
+function ttAftSeg(dayKey, sel, weekDays){
+  if(!sel) return null;
+  if(sel==='care'||sel==='dol'){
+    const h=(weekDays&&weekDays[dayKey]&&weekDays[dayKey].h)||TT_CONFIRMED[dayKey].h;
+    const s=kToVal(h);
+    if(sel==='care'){
+      const e=s+80;
+      return {cls:'kfm', name:'초1,2 맞춤형', st:ttHM(s), en:ttHM(e), s:s, e:e,
+        tip:'초1,2 맞춤형 (80분 · 무료) '+ttHM(s)+'~'+ttHM(e)};
+    }
+    const e=17*60;
+    if(e<=s) return null;
+    return {cls:'kdc', name:'돌봄교실', st:ttHM(s), en:'17:00', s:s, e:e, tip:'돌봄교실 '+ttHM(s)+'~17:00'};
+  }
+  const a=ttAftFind(dayKey, sel);
+  if(!a) return null;
+  return {cls:'kaf', name:a.name, st:a.start, en:a.end, s:kToVal(a.start), e:kToVal(a.end), fee:a.fee, mat:a.mat,
+    tip:a.name+' ('+a.start+'~'+a.end+') · '+a.grades+' '+a.part+' · 수강료 '+a.fee+' · 재료 '+a.mat+' · '+a.room};
+}
+function ttNormRules(r){
+  const out={base:null, fromWeeks:[], overrides:{}};
+  if(!r||typeof r!=='object') return out;
+  if(r.base&&typeof r.base==='object'&&!r.base.deleted) out.base=ttNormDays(r.base);
+  if(Array.isArray(r.fromWeeks)){
+    const at={};
+    r.fromWeeks.forEach(function(f){
+      if(!f||typeof f!=='object') return;
+      const from=String(f.from||'').slice(0,10);
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(from)) return;
+      const e=f.deleted?{from:from,deleted:true}:{from:from,days:ttNormDays(f.days)};
+      if(at[from]!=null) out.fromWeeks[at[from]]=e; else { at[from]=out.fromWeeks.length; out.fromWeeks.push(e); }
+    });
+    out.fromWeeks.sort(function(a,b){ return a.from<b.from?-1:a.from>b.from?1:0; });
+  }
+  if(r.overrides&&typeof r.overrides==='object'){
+    Object.keys(r.overrides).forEach(function(k){
+      const kk=String(k).slice(0,10);
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(kk)) return;
+      const v=r.overrides[k];
+      if(!v||typeof v!=='object') return;
+      out.overrides[kk]=v.deleted?{deleted:true}:{days:ttNormDays(v.days)};
+    });
+  }
+  return out;
+}
+/* 처음 한 번 비어 있으면 1학기 시정표를 기본 규칙(base)으로 세웁니다. */
+function ttRulesInit(){
+  if(!PREFS.ttRules||typeof PREFS.ttRules!=='object'){
+    PREFS.ttRules=ttNormRules({base:ttPresetDays(PREFS.ttTerm==='2'?'2':'1')});
+    try{ localStorage.setItem(LS.prefs,JSON.stringify(PREFS)); }catch(e){}
+  } else {
+    PREFS.ttRules=ttNormRules(PREFS.ttRules);
+  }
+  return PREFS.ttRules;
+}
+/* 그 주(월요일 키)에 보여 줄 시각 — 예외 → 이 주간 및 향후 → 기본 */
+function ttRulesForWeek(weekKey){
+  const R=ttRulesInit();
+  const ov=R.overrides[weekKey];
+  if(ov) return ov.deleted?ttEmptyDays():ttNormDays(ov.days);
+  let pick=null;
+  for(let i=0;i<R.fromWeeks.length;i++){ if(R.fromWeeks[i].from<=weekKey) pick=R.fromWeeks[i]; }
+  if(pick) return pick.deleted?ttEmptyDays():ttNormDays(pick.days);
+  return R.base?ttNormDays(R.base):ttEmptyDays();
+}
+function ttSaveRules(){
+  PREFS.ttRulesUpdatedAt=new Date().toISOString();
+  PREFS.ttUpdatedAt=PREFS.ttRulesUpdatedAt;
+  persistLocal(); fbSaveUiCfg();
+}
+/* 적용 범위: week(이 주간만) · future(이 주간 및 향후) · all(모든 일정) */
+function ttApplyScope(scope, action, weekKey, days){
+  const R=ttNormRules(PREFS.ttRules);
+  const d=ttNormDays(days);
+  const del=(action==='delete')||ttDaysEmpty(d);
+  if(scope==='week'){
+    R.overrides[weekKey]=del?{deleted:true}:{days:d};
+  } else if(scope==='future'){
+    R.fromWeeks=R.fromWeeks.filter(function(f){ return f.from<weekKey; });
+    R.fromWeeks.push(del?{from:weekKey,deleted:true}:{from:weekKey,days:d});
+    Object.keys(R.overrides).forEach(function(k){ if(k>=weekKey) delete R.overrides[k]; });
+  } else if(scope==='all'){
+    R.base=del?null:d;
+    R.fromWeeks=[]; R.overrides={};
+  } else return false;
+  PREFS.ttRules=R;
+  ttSaveRules();
+  return true;
+}
+/* 주간 시간표 그리드 위 계단식 가로선 — 월~금 5칸(그리드와 같은 열 너비)에 그립니다.
+   pointer-events:none 이고 z-index 1(빈 배경 위·일정 블록 아래)이라 클릭을 가로막지 않습니다. */
+function ttOverlayHTML(weekKey, minH, maxH, kh){
+  const days=ttRulesForWeek(weekKey);
+  const info={};
+  const yOf=function(t){
+    if(!t) return null;
+    const m=kToVal(t), lo=minH*60, hi=maxH*60;
+    if(m<lo-0.5||m>hi+0.5) return null;
+    return (m-lo)/60*kh;
+  };
+  TT_DAYS.forEach(function(x){
+    const d=days[x[0]]||{h:'',d:''};
+    const o={key:x[0], hg:ttNormTime(d.h), dg:ttNormTime(d.d), yh:null, yd:null};
+    o.yh=yOf(o.hg); o.yd=yOf(o.dg);
+    info[x[0]]=o;
+  });
+  /* 두 줄이 같거나 아주 가까우면(15분 안쪽) 위·아래로 살짝 벌립니다 */
+  TT_DAYS.forEach(function(x){
+    const o=info[x[0]];
+    if(o.yh!=null&&o.yd!=null&&Math.abs(o.yh-o.yd)<16){ o.yh-=3; o.yd+=3; }
+  });
+  let h='<div class="ktto" aria-hidden="true"><div></div>';               // 시간칸 (주간 시간표는 월~일 순서)
+  TT_DAYS.forEach(function(x,idx){
+    const o=info[x[0]];
+    let inner='';
+    if(o.yh!=null&&o.yd!=null){
+      const a=Math.min(o.yh,o.yd), b=Math.max(o.yh,o.yd);
+      if(b-a>=8) inner+='<span class="ktto-band" style="top:'+(a+1.5).toFixed(1)+'px;height:'+(b-a-3).toFixed(1)+'px"></span>';
+    }
+    const nx=TT_DAYS[idx+1]?info[TT_DAYS[idx+1][0]]:null;
+    if(nx){
+      if(o.yh!=null&&nx.yh!=null&&Math.abs(nx.yh-o.yh)>0.6)
+        inner+='<span class="ktto-v h" style="top:'+(Math.min(o.yh,nx.yh)-1.25).toFixed(1)+'px;height:'+(Math.abs(nx.yh-o.yh)+2.5).toFixed(1)+'px"></span>';
+      if(o.yd!=null&&nx.yd!=null&&Math.abs(nx.yd-o.yd)>0.6)
+        inner+='<span class="ktto-v d" style="top:'+(Math.min(o.yd,nx.yd)-1.25).toFixed(1)+'px;height:'+(Math.abs(nx.yd-o.yd)+2.5).toFixed(1)+'px"></span>';
+    }
+    if(o.yh!=null) inner+='<span class="ktto-h h" data-ttwho="h" style="top:'+o.yh.toFixed(1)+'px"></span>';
+    if(o.yd!=null) inner+='<span class="ktto-h d" data-ttwho="d" style="top:'+o.yd.toFixed(1)+'px"></span>';
+    const lab=[];
+    if(o.yh!=null) lab.push({who:'h',y:o.yh,txt:o.hg});
+    if(o.yd!=null) lab.push({who:'d',y:o.yd,txt:o.dg});
+    lab.sort(function(a,b){ return a.y-b.y; });
+    lab.forEach(function(e,i){
+      const up=(lab.length===1)?(e.y>=14):(i===0);     // 위쪽 선은 위에, 아래쪽 선은 아래에 라벨
+      let top=up?e.y-13:e.y+4;
+      if(top<1) top=1;
+      inner+='<span class="ktto-hd '+e.who+'" style="top:'+top.toFixed(1)+'px">'+esc(e.txt)+'</span>';
+    });
+    h+='<div class="ktto-d" data-ttd="'+o.key+'">'+inner+'</div>';
+  });
+  h+='<div></div><div></div></div>';                                       // 토·일 빈칸 + 닫기
   return h;
 }
-function ttGapBadge(gap){
-  if(gap>=10) return {cls:'',txt:'⚠️ 하교 공백 '+gap+'분'};
-  if(gap>0) return {cls:'near',txt:'🙂 거의 동시 ('+gap+'분 차)'};
-  return {cls:'same',txt:'✅ 동시 하교'};
-}
-function ttSummaryHTML(term){
-  const groups=[];
-  TT_WEEK.forEach(function(dw){
-    const p=ttPlan(dw,term);
-    let g=null;
-    groups.forEach(function(x){ if(x.gap===p.gap) g=x; });
-    if(g) g.days.push(WD[p.dw]); else groups.push({gap:p.gap,days:[WD[p.dw]]});
-  });
-  groups.sort(function(a,b){ return b.gap-a.gap; });
-  const txt=groups.map(function(g){
-    return '<span class="ttc-sumgrp">'+g.days.join('·')+' '+(g.gap>0?'<b>'+g.gap+'분</b>':'<b>동시</b>')+'</span>';
-  }).join(' · ');
-  return '<b>'+term+'학기</b> 기준 · 1학년이 먼저 하교하는 시간 '+txt;
-}
-function ttCardHTML(dw,term,todayDw){
-  const p=ttPlan(dw,term), badge=ttGapBadge(p.gap);
-  const a=ttPos(p.g1.end), b=ttPos(p.me.end);
-  const band=(p.gap>=10)
-    ? '<div class="ttc-over"><span></span><div class="ttc-lay"><span class="ttc-band" style="left:'+a.toFixed(3)+'%;width:'+(b-a).toFixed(3)+'%" aria-hidden="true"></span></div><span></span></div>'
-    : '';
-  const axis=[720,780,840].map(function(m){
-    return '<i style="left:'+ttPos(m).toFixed(3)+'%">'+ttHM(m)+'</i>';
-  }).join('');
-  return '<div class="ttc-card'+(dw===todayDw?' today':'')+'">'
-    +'<div class="ttc-ch"><b>'+WD[dw]+'요일</b><span class="ttc-gap '+badge.cls+'">'+badge.txt+'</span></div>'
-    +'<div class="ttc-rows">'
-    +'<div class="ttc-row"><span class="ttc-who">나<br><i>4학년</i></span><div class="ttc-track">'+ttTrackHTML(p.me)+'</div><span class="ttc-end">'+ttHM(p.me.end)+'</span></div>'
-    +'<div class="ttc-row g1"><span class="ttc-who">1학년</span><div class="ttc-track">'+ttTrackHTML(p.g1)+'</div><span class="ttc-end">'+ttHM(p.g1.end)+'</span></div>'
-    +band
-    +'</div>'
-    +'<div class="ttc-axis"><span></span><div class="sp">'+axis+'</div><span></span></div>'
-    +'</div>';
-}
+function ttEditIcon(){ return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.996.996 0 0 0 0-1.41l-2.34-2.34a.996.996 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>'; }
 function renderTtCompare(){
   const box=$('#ttCompare'); if(!box) return;
   if(state.tab!=='kidWeek'){ box.hidden=true; box.innerHTML=''; return; }
-  const on=!!PREFS.ttCompare, term=(PREFS.ttTerm==='2')?'2':'1';
-  let h='<div class="ttc-bar">'
+  const on=!!PREFS.ttCompare;
+  const h='<div class="ttc-bar">'
     +'<button type="button" class="ttc-toggle" role="switch" aria-checked="'+(on?'true':'false')+'" data-tttoggle="1">'
-    +'<span class="em" aria-hidden="true">📊</span><span class="tx">4학년·1학년 시정표 비교</span>'
-    +'<span class="ttc-sw" aria-hidden="true"><i></i></span></button>';
-  if(on){
-    h+='<div class="ttc-seg" role="group" aria-label="학기 선택">'
-      +'<button type="button" data-ttterm="1" class="'+(term==='1'?'on':'')+'" aria-pressed="'+(term==='1'?'true':'false')+'">1학기</button>'
-      +'<button type="button" data-ttterm="2" class="'+(term==='2'?'on':'')+'" aria-pressed="'+(term==='2'?'true':'false')+'">2학기</button></div>';
-  }
-  h+='</div>';
-  if(on){
-    const todayDw=TODAY.getDay();
-    h+='<div class="ttc-body"><div class="ttc-sum">'+ttSummaryHTML(term)+'</div><div class="ttc-cards">'
-      +TT_WEEK.map(function(dw){ return ttCardHTML(dw,term,todayDw); }).join('')
-      +'</div>'
-      +'<div class="ttc-legend"><span><i style="background:#dbeafe;border-color:#bfdbfe"></i>수업</span>'
-      +'<span><i style="background:#fef3c7;border-color:#fde68a"></i>점심</span>'
-      +'<span><i style="background:#cbd5e1;border-color:#b6c2d1"></i>청소·종례</span>'
-      +'<span><i style="background:rgba(249,115,22,.22);border-color:#fb923c"></i>하교 공백</span>'
-      +'<span><i style="width:2px;height:11px;border:0;background:#0f172a"></i>하교 시각</span></div>'
-      +'<p class="ttc-note">※ 2026학년도 시정표 기준입니다. 1학년 화·수·목의 4교시·점심, 4학년 1학기 4교시, 2학기 화의 점심·4·5교시는 다른 요일·교시 시각으로 맞춘 값입니다.</p>'
-      +'</div>';
-  }
+    +'<span class="em" aria-hidden="true">📈</span><span class="tx">하교 가로선</span>'
+    +'<span class="ttc-sw" aria-hidden="true"><i></i></span></button>'
+    +'<span class="ttc-leg'+(on?'':' off')+'"><i style="background:#ef4444"></i>첫째</span>'
+    +'<span class="ttc-leg'+(on?'':' off')+'"><i style="background:#2563eb"></i>아빠</span>'
+    +'<button type="button" class="ttc-edit" data-ttsettings="1" aria-label="하교 시간 설정">'+ttEditIcon()+'시간 설정</button>'
+    +'</div>';
   box.hidden=false;
   box.innerHTML=h;
 }
@@ -5305,14 +5614,85 @@ function ttSetCompare(on){
   PREFS.ttUpdatedAt=new Date().toISOString();
   persistLocal(); fbSaveUiCfg();
   renderTtCompare();
-  if(state.tab==='kidWeek') renderKidWeek();      // 비교 판이 켜지고 꺼질 때 시간표 높이를 다시 맞춥니다
+  if(state.tab==='kidWeek') renderKidWeek();
 }
-function ttSetTerm(t){
-  t=(String(t)==='2')?'2':'1';
-  if(PREFS.ttTerm===t) return;
-  PREFS.ttTerm=t;
-  PREFS.ttUpdatedAt=new Date().toISOString();
-  persistLocal(); fbSaveUiCfg(); renderTtCompare();
+/* ---- 하교 가로선 시간 설정 창 ---- */
+function ttWeekRange(w){ return kLabel(w)+' – '+kLabel(kAdd(w,6)); }
+function ttReadForm(){
+  const d=ttEmptyDays();
+  $$('#ttmRows input[type="time"]').forEach(function(inp){
+    const t=ttNormTime(inp.value);
+    if(t && d[inp.dataset.ttday]) d[inp.dataset.ttday][inp.dataset.ttwho]=t;
+  });
+  return d;
+}
+function ttFillForm(days){
+  const d=ttNormDays(days);
+  $$('#ttmRows input[type="time"]').forEach(function(inp){
+    const v=d[inp.dataset.ttday]; inp.value=(v&&v[inp.dataset.ttwho])||'';
+  });
+}
+function ttOpenSettings(){
+  if(!kidWeekStart) kidWeekStart=kWeekStart(kToday());
+  const wk=kidWeekStart;
+  const days=ttRulesForWeek(wk);
+  $('#ttModal').dataset.week=wk;
+  $('#ttmWeek').textContent='보고 있는 주 · '+ttWeekRange(wk);
+  let h='';
+  TT_DAYS.forEach(function(x){
+    const d=days[x[0]]||{h:'',d:''};
+    h+='<div class="ttm-row"><b class="ttm-day">'+x[1]+'</b>'
+      +'<label class="ttm-f h"><span>첫째</span><input type="time" data-ttday="'+x[0]+'" data-ttwho="h" value="'+esc(d.h)+'" aria-label="'+x[1]+'요일 첫째 하교 시각"></label>'
+      +'<label class="ttm-f d"><span>아빠</span><input type="time" data-ttday="'+x[0]+'" data-ttwho="d" value="'+esc(d.d)+'" aria-label="'+x[1]+'요일 아빠 하교 시각"></label>'
+      +'</div>';
+  });
+  $('#ttmRows').innerHTML=h;
+  show($('#ttModal'));
+}
+function ttCloseSettings(){ hide($('#ttModal')); }
+/* 반복 일정의 범위 선택과 같은 창(#scope)을 빌려 씁니다 — 버튼 이름만 주간 단위 */
+function ttScopeDialog(o){
+  return new Promise(function(resolve){
+    $('#scopeTitle').textContent=o.title||'하교 가로선';
+    $('#scopeBody').textContent=o.body||'';
+    $('#scopeFoot').innerHTML='<button type="button" class="btn" data-ttscope="week">이 주간만</button>'
+      +'<button type="button" class="btn" data-ttscope="future">이 주간 및 향후 일정</button>'
+      +'<button type="button" class="btn" data-ttscope="all">모든 일정</button>'
+      +'<span class="spacer"></span><button type="button" class="btn text" data-ttscope="cancel">취소</button>';
+    show($('#scope'));
+    const done=function(v){
+      hide($('#scope'));
+      $('#scopeFoot').onclick=null;
+      window.__scopeDone=null;
+      resolve(v||null);
+    };
+    $('#scopeFoot').onclick=function(e){
+      const b=e.target.closest('[data-ttscope]'); if(!b) return;
+      done(b.dataset.ttscope==='cancel'?null:b.dataset.ttscope);
+    };
+    window.__scopeDone=done;
+  });
+}
+function ttSaveSettings(){
+  const wk=kidWeekStart||kWeekStart(kToday());
+  const days=ttReadForm();
+  const del=ttDaysEmpty(days);
+  const label=ttWeekRange(wk);
+  ttScopeDialog({
+    title:del?'하교 가로선 지우기':'하교 가로선 저장',
+    body:'「'+label+'」 '+(del?'이 주의 가로선을 어디에서 지울까요?':'하교 시각을 어디에 적용할까요?')
+  }).then(function(scope){
+    if(!scope) return;                       // 취소 — 아무것도 바꾸지 않음
+    if(!ttApplyScope(scope, del?'delete':'update', wk, days)) return;
+    hide($('#ttModal'));
+    if(state.tab==='kidWeek') renderKidWeek();
+    renderTtCompare();
+    let msg;
+    if(scope==='week') msg=del?'이 주간의 가로선만 지웠어요':'이 주간에만 적용했어요';
+    else if(scope==='future') msg=del?'이번 주부터 이후 모든 주의 가로선을 지웠어요':'이번 주부터 이후 모든 주에 적용했어요';
+    else msg=del?'모든 주간의 가로선을 지웠어요':'모든 주간에 적용했어요';
+    toast(msg);
+  });
 }
 
 /* ------------------------------------------------------------ 육아: 일정 편집 */
@@ -5707,8 +6087,14 @@ function bindKids(){
     if(f){ kidFilter=f.dataset.kidfilter; try{ localStorage.setItem(KLS.filter,kidFilter); }catch(err){} renderAll(); return; }
     const ttg=e.target.closest('[data-tttoggle]');
     if(ttg){ ttSetCompare(!PREFS.ttCompare); return; }
-    const tts=e.target.closest('[data-ttterm]');
-    if(tts){ ttSetTerm(tts.dataset.ttterm); return; }
+    const ttset=e.target.closest('[data-ttsettings]');
+    if(ttset){ ttOpenSettings(); return; }
+    const km=e.target.closest('[data-kmorning]');
+    if(km){
+      const ex=loadKidExpand();
+      ex.morning=!ex.morning;
+      saveKidExpand(ex); renderKidWeek(); return;
+    }
     if(e.target.closest('#kidAddBtn')){ openKidModal(null,(state.tab==='kidWeek'&&kidWeekStart)?kidWeekStart:kToday()); return; }
     if(e.target.closest('#kidGear')||e.target.closest('#kidHelloSettings')){ openSettings(); return; }
     const add=e.target.closest('[data-kadd]');
@@ -5791,9 +6177,22 @@ function bindKids(){
       else delete exp.weeks[ew.dataset.kexpweek];
       saveKidExpand(exp); renderKidWeek(); return;
     }
+    const as=e.target.closest('[data-kaftday]');
+    if(as){ ttSetAft(as.dataset.kaftday, as.value); return; }
   });
   document.addEventListener('keydown',function(e){
     if(e.key==='Escape'&&!$('#kModal').hidden) kCloseModal();
+  });
+  $('#ttmClose').addEventListener('click',ttCloseSettings);
+  $('#ttmCancel').addEventListener('click',ttCloseSettings);
+  $('#ttmSave').addEventListener('click',ttSaveSettings);
+  $('#ttmClear').addEventListener('click',function(){ ttFillForm(ttEmptyDays()); });
+  $('#ttModal').addEventListener('click',function(e){
+    const pb=e.target.closest('[data-ttpreset]');
+    if(!pb) return;
+    const t=pb.dataset.ttpreset==='2'?'2':'1';
+    ttFillForm(ttPresetDays(t));
+    toast(t+'학기 기본값을 채웠어요 — 저장을 누르면 적용 범위를 물어봐요');
   });
   $('#kClose').addEventListener('click',kCloseModal);
   $('#kCancel').addEventListener('click',kCloseModal);
@@ -6181,6 +6580,7 @@ function bind(){
       if(!$('#calModal').hidden){ hide($('#calModal')); return; }
       if(!$('#settings').hidden){ closeSettings(); return; }
       if(!$('#kModal').hidden){ kCloseModal(); return; }
+      if(!$('#ttModal').hidden){ ttCloseSettings(); return; }
       if(!$('#noticeModal').hidden){ closeNoticeEditor(); return; }
       if(!$('#noticeList').hidden){ hide($('#noticeList')); return; }
       if(!$('#searchPanel').hidden){ hideSearch(); return; }
@@ -6189,7 +6589,7 @@ function bind(){
     }
     if(typing) return;
     if(e.ctrlKey||e.metaKey||e.altKey) return;
-    if(!$('#modal').hidden||!$('#calModal').hidden||!$('#settings').hidden||!$('#kModal').hidden||!$('#scope').hidden||!$('#noticeModal').hidden||!$('#noticeList').hidden) return;
+    if(!$('#modal').hidden||!$('#calModal').hidden||!$('#settings').hidden||!$('#kModal').hidden||!$('#ttModal').hidden||!$('#scope').hidden||!$('#noticeModal').hidden||!$('#noticeList').hidden) return;
     const k=e.key.toLowerCase(), code=e.code||'';
     if(state.tab!=='cal'){
       if(k==='t'||code==='KeyT'){ if(state.tab==='kidWeek'){ kidWeekStart=kWeekStart(kToday()); renderKidWeek(); } }
@@ -6842,7 +7242,9 @@ function fbLoadSheetCfg(){
 function fbSaveUiCfg(){
   if(!fbMode()||!FB.user||!FB.mod) return Promise.resolve(false);
   let p;
-  try{ p=FB.mod.fs.setDoc(fbSheetCfgRef(),{ttCompare:!!PREFS.ttCompare,ttTerm:String(PREFS.ttTerm||'1'),ttUpdatedAt:String(PREFS.ttUpdatedAt||'')},{merge:true}); }
+  try{ p=FB.mod.fs.setDoc(fbSheetCfgRef(),{ttCompare:!!PREFS.ttCompare,ttTerm:String(PREFS.ttTerm||'1'),ttUpdatedAt:String(PREFS.ttUpdatedAt||''),
+    ttRules:(PREFS.ttRules&&typeof PREFS.ttRules==='object')?PREFS.ttRules:null,ttRulesUpdatedAt:String(PREFS.ttRulesUpdatedAt||''),
+    ttAft:(PREFS.ttAft&&typeof PREFS.ttAft==='object')?PREFS.ttAft:null},{merge:true}); }
   catch(e){ p=Promise.reject(e); }
   return fbRace(Promise.resolve(p).then(function(){ return true; }),8000,false);
 }
@@ -6861,6 +7263,9 @@ function fbLoadUiCfg(){
     if(PREFS.ttUpdatedAt && stamp<=PREFS.ttUpdatedAt) return false;
     if(typeof d.ttCompare==='boolean') PREFS.ttCompare=d.ttCompare;
     if(d.ttTerm==='1'||d.ttTerm==='2') PREFS.ttTerm=d.ttTerm;
+    if(d.ttRules&&typeof d.ttRules==='object') PREFS.ttRules=d.ttRules;
+    if(typeof d.ttRulesUpdatedAt==='string') PREFS.ttRulesUpdatedAt=d.ttRulesUpdatedAt;
+    if(d.ttAft&&typeof d.ttAft==='object') PREFS.ttAft=ttNormAft(d.ttAft);
     PREFS.ttUpdatedAt=stamp;
     try{ localStorage.setItem(LS.prefs,JSON.stringify(PREFS)); }catch(e){}
     renderTtCompare();
@@ -7287,6 +7692,7 @@ function init(){
   loadLocal();
   loadSyncStore();
   kLoadLocal();
+  ttRulesInit();                 // 하교 가로선 기본 규칙(처음 한 번 1학기 시정표로 채움)
   const qs=new URLSearchParams(location.search);
   const hashUrl=readHash();
   if(hashUrl){

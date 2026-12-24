@@ -150,8 +150,7 @@ with sync_playwright() as p:
         page.wait_for_timeout(400)
         page.fill("#mTitle", title)
         page.fill("#mStartDate", sd)
-        if ed:
-            page.fill("#mEndDate", ed)
+        page.fill("#mEndDate", ed or sd)   # 실행 날짜와 무관하게 하루짜리 기본 종료일 = 시작일 (폼 기본값이 '오늘'이라 명시)
         if allday:
             page.set_checked("#mAllDay", True)
             page.wait_for_timeout(150)
@@ -167,6 +166,17 @@ with sync_playwright() as p:
                 btn = page.locator('#mDow [data-kd="%s"]' % wd)
                 on = "on" in (btn.get_attribute("class") or "")
                 if on != (wd in ("MO", "WE", "FR")):
+                    btn.click()
+        elif repeat == "weekly":
+            page.select_option("#mRepeat", "weekly")
+            page.wait_for_timeout(200)
+            # 매주 반복의 기본 요일은 '오늘' 요일로 채워지므로, 시작일 요일로 맞춥니다(실행 날짜 무관).
+            import datetime as _dt
+            want = "MO TU WE TH FR SA SU".split()[_dt.date.fromisoformat(sd).weekday()]
+            for wd in ("SU", "MO", "TU", "WE", "TH", "FR", "SA"):
+                btn = page.locator('#mDow [data-kd="%s"]' % wd)
+                on = "on" in (btn.get_attribute("class") or "")
+                if on != (wd == want):
                     btn.click()
         else:
             page.select_option("#mRepeat", repeat)
@@ -323,6 +333,21 @@ with sync_playwright() as p:
     kp.click('#tabBar [data-tab="kidWeek"]')
     kp.wait_for_timeout(700)
 
+    def k_goto_week_of(date_str):
+        """date_str 이 든 주(월요일 시작)로 이동합니다 — 실행 날짜와 무관하게 같은 주를 보도록."""
+        import datetime as _dt
+        cur = kp.get_attribute("#kidWeek .kwbody", "data-week")
+        tgt = _dt.date.fromisoformat(date_str)
+        tgt_mon = tgt - _dt.timedelta(days=tgt.weekday())
+        delta = (tgt_mon - _dt.date.fromisoformat(cur)).days // 7
+        step = 1 if delta > 0 else -1
+        for _ in range(abs(delta)):
+            kp.click('#kidWeek [data-kweek="%d"]' % step)
+            kp.wait_for_timeout(120)
+        kp.wait_for_timeout(400)
+
+    k_goto_week_of("2026-12-02")
+
     def k_state():
         return json.loads(kp.evaluate("localStorage.getItem('pcal.kids.events.v1')"))
 
@@ -450,8 +475,7 @@ with sync_playwright() as p:
 
     # ---------------------------------------------------------------- K3 완료 표시(doneDates) 보존
     def k3_done_kept():
-        kp.click('#kidWeek [data-kweek="0"]')
-        kp.wait_for_timeout(600)
+        k_goto_week_of("2026-12-04")
         k_open("kdone", "2026-12-04")
         kp.fill("#kMemo", "완료 유지 확인")
         kp.click("#kSave")

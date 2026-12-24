@@ -11,6 +11,7 @@
 · 새로고침 유지 · PC 1440·휴대폰 390 가로 넘침·라벨 겹침·콘솔 오류 0건
 
 실행:  python3 test/timetable_compare.py
+       배포본 검증: PCAL_BASE=https://.../index.html python3 test/timetable_compare.py
 결과·스크린샷: 기본 verification/2026-12-24-tt-lines/ , PCAL_OUT 로 위치 변경
 """
 import functools, http.server, json, os, pathlib, socketserver, threading
@@ -32,7 +33,7 @@ threading.Thread(target=httpd.serve_forever, daemon=True).start()
 
 from playwright.sync_api import sync_playwright
 
-BASE = f"http://127.0.0.1:{PORT}/index.html"
+BASE = os.environ.get("PCAL_BASE") or f"http://127.0.0.1:{PORT}/index.html"
 FAILS = []
 report = {}
 

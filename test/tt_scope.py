@@ -12,6 +12,7 @@ D. 삭제(비우기 저장): '이 주간만'은 그 주만 숨김 · '이 주간
 E. 새로고침 뒤 유지 · 1학기 기본값으로 되살리기 · 콘솔 오류 0건
 
 실행:  python3 test/tt_scope.py
+       배포본 검증: PCAL_BASE=https://.../index.html python3 test/tt_scope.py
 결과·스크린샷: 기본 verification/2026-12-24-tt-scope/ , PCAL_OUT 로 위치 변경
 """
 import functools, http.server, json, os, pathlib, socketserver, threading
@@ -33,7 +34,7 @@ threading.Thread(target=httpd.serve_forever, daemon=True).start()
 
 from playwright.sync_api import sync_playwright
 
-BASE = f"http://127.0.0.1:{PORT}/index.html"
+BASE = os.environ.get("PCAL_BASE") or f"http://127.0.0.1:{PORT}/index.html"   # 배포본 검증: PCAL_BASE=...
 FAILS = []
 report = {}
 

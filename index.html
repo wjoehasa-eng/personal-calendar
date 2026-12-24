@@ -1779,7 +1779,7 @@ body.tab-kids .sidebar{display:none}
 
 <script>
 /* =====================================================================
-   내 캘린더 — 단일 파일 앱 (v2.3.1)
+   내 캘린더 — 단일 파일 앱 (v2.3.2)
    개인 캘린더 + 육아 홈·시간표(아이 일정·준비물·학원 시간표)를 한 앱에 담았습니다.
    아래쪽 탭으로 👶 육아 홈 · 🗓️ 시간표 · 📅 개인 캘린더를 오갑니다.
    저장: Firebase Firestore(실시간, Google 로그인 단독 잠금) / 비공개 구글 시트(App) / 이 브라우저.
@@ -2058,13 +2058,25 @@ function stripPcalTag(text){ return String(text==null?'':text).replace(PCAL_TAG_
 function parsePcalTag(text){
   const m=String(text==null?'':text).match(PCAL_TAG_RE);
   if(!m) return null;
-  const out={color:'', done:false, rrule:'', exdates:[], notice:false, keys:{color:false,done:false,rrule:false,exdates:false,notice:false}, raw:m[1]};
+  const out={color:'', done:false, doneDates:[], lunar:false, lunarMonth:0, lunarDay:0, lunarFrom:'', rrule:'', exdates:[], notice:false, keys:{color:false,done:false,donedates:false,lunar:false,rrule:false,exdates:false,notice:false}, raw:m[1]};
   const dec=v=>{ try{ return /%/.test(v)?decodeURIComponent(v):v; }catch(e){ return v; } };
   m[1].split(',').forEach(kv=>{
     const i=kv.indexOf('='); if(i<0) return;
     const k=kv.slice(0,i).trim().toLowerCase(), v=kv.slice(i+1).trim();
     if(k==='color'){ out.keys.color=true; out.color=/^#[0-9a-f]{6}$/i.test(v)?v.toLowerCase():''; }
     else if(k==='done'){ out.keys.done=true; out.done=(v==='1'||v.toLowerCase()==='true'||v.toLowerCase()==='y'); }
+    else if(k==='donedates'){
+      out.keys.donedates=true;
+      out.doneDates=dec(v).split(',').map(x=>x.trim()).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x));
+    }
+    else if(k==='lunar'){
+      const p=dec(v).split('-').map(x=>parseInt(x,10));
+      if(p[0]>=1&&p[0]<=12&&p[1]>=1&&p[1]<=30){ out.keys.lunar=true; out.lunar=true; out.lunarMonth=p[0]; out.lunarDay=p[1]; }
+    }
+    else if(k==='lunarfrom'){
+      const s=dec(v).trim();
+      if(/^\d{4}-\d{2}-\d{2}$/.test(s)) out.lunarFrom=s;
+    }
     else if(k==='notice'){ out.keys.notice=true; out.notice=(v==='1'||v.toLowerCase()==='true'||v.toLowerCase()==='y'); }
     else if(k==='rrule'){
       out.keys.rrule=true;
@@ -2090,6 +2102,11 @@ function pcalTagFor(ev, withState){
   /* 날짜 없는 상단 고정 공지는 시트에 실어도 다른 일정이 되지 않도록 표식을 꼭 붙입니다.
      (전용 열을 만들 수 없어 재배포 없이 메모 태그로만 오갑니다.) */
   if(ev.notice) parts.push('notice=1');
+  if(Array.isArray(ev.doneDates)&&ev.doneDates.length) parts.push('donedates='+encTagVal(ev.doneDates.join(',')));
+  if(ev.lunar&&ev.lunarMonth&&ev.lunarDay){
+    parts.push('lunar='+ev.lunarMonth+'-'+ev.lunarDay);
+    if(ev.lunarFrom) parts.push('lunarfrom='+ev.lunarFrom);
+  }
   if(needsRuleTag(ev)) parts.push('rrule='+encTagVal(evRuleStr(ev)));
   const ex=evExdates(ev);
   if(ex.length) parts.push('exdates='+encTagVal(ex.join(',')));
@@ -2131,6 +2148,12 @@ function evFromSheet(r){
   if(!out.rrule) out.rrule='';
   if(tag && tag.keys.exdates) out.exdates=tag.exdates.slice();
   else if(!Array.isArray(out.exdates)) out.exdates=[];
+  if(tag && tag.keys.donedates) out.doneDates=tag.doneDates.slice();
+  else if(!Array.isArray(out.doneDates)) out.doneDates=[];
+  if(tag && tag.keys.lunar){
+    out.lunar=true; out.lunarMonth=tag.lunarMonth; out.lunarDay=tag.lunarDay;
+    if(tag.lunarFrom) out.lunarFrom=tag.lunarFrom;
+  }
   /* 상단 고정 공지 표식 — 어떤 백엔드에서도 메모 태그로만 오갑니다. */
   if(tag && tag.keys.notice && tag.notice) out.notice=true; else delete out.notice;
   /* 화면·저장소·시트로 되돌아가는 값에 표식이 섞이지 않게 감춥니다. */
@@ -2349,8 +2372,9 @@ async function flushPending(){
 }
 
 function sigOf(list){
-  /* 수정시각이 같아도 색·완료·반복 규칙·메모가 바뀌면 화면을 다시 그려야 합니다. */
+  /* 수정시각이 같아도 색·완료·반복 규칙·음력·메모가 바뀌면 화면을 다시 그려야 합니다. */
   return list.map(e=>[String(e.id), String(e.updatedAt||''), String(e.color||''), e.done?'1':'0',
+    (Array.isArray(e.doneDates)?e.doneDates.join(','):''), e.lunar?(e.lunarMonth+'-'+e.lunarDay+'-'+(e.lunarFrom||'')):'',
     e.notice?'N':'', String(e.rrule||''), (Array.isArray(e.exdates)?e.exdates.join(','):''), String(e.memo||'')].join('@')).sort().join('|');
 }
 
@@ -2649,7 +2673,7 @@ function ruleDates(rule, baseDay, from, to){
       const jump=Math.floor(daysBetween(wk,from)/(7*iv))-1;
       if(jump>0) wk=addDays(wk,7*iv*jump);
     }
-    const wds=days.map(k=>BYDAY.indexOf(k)).filter(i=>i>=0).sort((a,b)=>a-b);
+    const wds=days.map(k=>BYDAY.indexOf(k)).filter(i=>i>=0).map(wd=>((wd-PREFS.weekStart)+7)%7).sort((a,b)=>a-b);
     for(let j=0;j<3000;j++){
       const ws=addDays(wk,7*iv*j);
       if(ws>=hard) break;
@@ -2942,15 +2966,15 @@ function renderViewTabs(){
 
 function renderCalList(){
   $('#calList').innerHTML=state.cals.map((c,i)=>{
-    const on=c.visible!==false;
+    const on=c.visible!==false, cid=esc(c.id), col=esc(calHex(c)||'#039be5');
     return `<div class="cal-row ${on?'on':'off'}">
-      <button class="cal-check" data-toggle="${c.id}" aria-label="${esc(c.name)} 표시 전환" style="background:${on?c.color:'transparent'};border-color:${on?c.color:'#8f9396'}"><svg viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg></button>
-      <span class="cal-name" data-editcal="${c.id}">${esc(c.name)}</span>
+      <button class="cal-check" data-toggle="${cid}" aria-label="${esc(c.name)} 표시 전환" style="background:${on?col:'transparent'};border-color:${on?col:'#8f9396'}"><svg viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg></button>
+      <span class="cal-name" data-editcal="${cid}">${esc(c.name)}</span>
       <span class="cal-moves">
-        <button type="button" class="cal-move" data-movecal="${c.id}" data-dir="-1" aria-label="${esc(c.name)} 위로" ${i===0?'disabled':''}>▲</button>
-        <button type="button" class="cal-move" data-movecal="${c.id}" data-dir="1" aria-label="${esc(c.name)} 아래로" ${i===state.cals.length-1?'disabled':''}>▼</button>
+        <button type="button" class="cal-move" data-movecal="${cid}" data-dir="-1" aria-label="${esc(c.name)} 위로" ${i===0?'disabled':''}>▲</button>
+        <button type="button" class="cal-move" data-movecal="${cid}" data-dir="1" aria-label="${esc(c.name)} 아래로" ${i===state.cals.length-1?'disabled':''}>▼</button>
       </span>
-      <button class="icon-btn sm row-more" data-editcal="${c.id}" aria-label="${esc(c.name)} 설정"><svg viewBox="0 0 24 24"><path d="M12 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0-8a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 16a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg></button>
+      <button class="icon-btn sm row-more" data-editcal="${cid}" aria-label="${esc(c.name)} 설정"><svg viewBox="0 0 24 24"><path d="M12 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0-8a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 16a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg></button>
     </div>`;
   }).join('')
   +`<div class="cal-sep"></div>`
@@ -3000,12 +3024,13 @@ function chipHTML(s){
   if(s.contR) cls.push('cont-r');
   if(ev.googleId) cls.push('sent');
   if(done) cls.push('done');
-  const style=`--c:${s.c0};--s:${s.c1-s.c0+1};--lane:${s.lane};--color:${color};--fg:${fg}`;
+  const safeCol=esc(color);
+  const style=`--c:${s.c0};--s:${s.c1-s.c0+1};--lane:${s.lane};--color:${safeCol};--fg:${fg}`;
   const chk=done?'<span class="chk" aria-hidden="true">✓</span>':'';
   const inner = o.allDay
     ? `${chk}<span class="ti">${esc(ev.title||'(제목 없음)')}</span>`
-    : `<i class="dot" style="background:${color}"></i>${chk}<span class="t">${fmtTime(o.start)}</span><span class="ti">${esc(ev.title||'(제목 없음)')}</span>`;
-  return `<div class="${cls.join(' ')}" style="${style}" data-key="${o.key}" title="${done?'✓ 완료 · ':''}${esc(ev.title)}${ev.location?' · '+esc(ev.location):''}">${inner}</div>`;
+    : `<i class="dot" style="background:${safeCol}"></i>${chk}<span class="t">${fmtTime(o.start)}</span><span class="ti">${esc(ev.title||'(제목 없음)')}</span>`;
+  return `<div class="${cls.join(' ')}" style="${style}" data-key="${esc(o.key)}" title="${done?'✓ 완료 · ':''}${esc(ev.title)}${ev.location?' · '+esc(ev.location):''}">${inner}</div>`;
 }
 
 function renderMonth(){
@@ -3172,7 +3197,7 @@ function renderTime(){
       el.style.setProperty('--fg',contrast(color));
       el.style.top=(it.startMin/1440*100)+'%';
       el.style.height=Math.max(16,(it.endMin-it.startMin)*0.8)+'px';
-      el.title=esc(ev.title)+(ev.location?' · '+esc(ev.location):'');
+      el.title=(ev.title||'')+(ev.location?' · '+ev.location:'');
       el.innerHTML=`<div class="tt">${done?'✓ ':''}${esc(ev.title||'(제목 없음)')}</div><div class="tm">${fmtTime(o.start)} – ${fmtTime(o.end)}</div>`;
       col.appendChild(el);
     });
@@ -3450,6 +3475,7 @@ function hideUndoToast(){
 /* ------------------------------------------------------------ 전체 렌더 */
 function renderAll(){
   const kids=(state.tab!=='cal');
+  document.body.dataset.tab=state.tab;
   document.body.classList.toggle('tab-kids',kids);
   $('#todayBtn').hidden=kids;
   $('.navgroup').hidden=kids;
@@ -3829,6 +3855,7 @@ function applyEditScope(series, form, occDate, scope){
     base.exdates=ex;
     upsertEvent(base);
     form.id=uid(); form.repeat='none'; form.rrule=''; form.exdates=[];
+    form.lunar=false; form.lunarMonth=0; form.lunarDay=0; form.lunarFrom='';
     form.googleId=''; form.googleSentAt=''; form.updatedAt=now;
     upsertEvent(form);
   } else {
@@ -3893,7 +3920,7 @@ function openModal(opts){
   if(opts.event && occDate){
     const os=ev.allDay?parseYMD(ev.start):parseDT(ev.start);
     const delta=daysBetween(startOfDay(os), parseYMD(occDate));
-    if(!isNaN(os.getTime()) && delta!==0){ ev.start=shiftYMD(ev.start,delta); ev.end=shiftYMD(ev.end||ev.start,delta); }
+    if(!isNaN(os.getTime()) && delta!==0){ const oldEnd=ev.end||ev.start; ev.start=shiftYMD(ev.start,delta); ev.end=shiftYMD(oldEnd,delta); }
   }
   if(!occDate) occDate=YMD(ev.allDay?parseYMD(ev.start):parseDT(ev.start));
   editing={ev:ev,isNew:!opts.event,occDate:occDate};
@@ -4195,16 +4222,28 @@ function saveCal(){
 }
 function deleteCal(){
   if(!calEditing||calEditing.isNew) return;
-  const n=state.events.filter(e=>e.calId===calEditing.id).length;
+  const n=state.events.filter(e=>!e.notice && e.calId===calEditing.id).length;
   confirmDialog({title:'캘린더 삭제',body:`"${calEditing.name}" 캘린더를 삭제할까요?`+(n?`\n\n이 캘린더의 일정 ${n}개도 함께 삭제됩니다.`:'')+'\n되돌릴 수 없습니다.',okText:'삭제',danger:true}).then(ok=>{
     if(!ok) return;
-    const doomed=state.events.filter(e=>e.calId===calEditing.id).map(e=>e.id);
-    state.events=state.events.filter(e=>e.calId!==calEditing.id);
+    const delCal=calById(calEditing.id);
+    const delColor=(delCal&&delCal.color)||'';
+    const now=new Date().toISOString();
+    const doomed=state.events.filter(e=>!e.notice && e.calId===calEditing.id).map(e=>e.id);
+    const updatedNotices=[];
+    state.events=state.events.filter(e=>e.notice || e.calId!==calEditing.id);
+    state.events.forEach(e=>{
+      if(e.notice && e.calId===calEditing.id){
+        if(!e.color && delColor) e.color=delColor;
+        e.calId=''; e.updatedAt=now;
+        updatedNotices.push(e);
+      }
+    });
     state.cals=state.cals.filter(c=>c.id!==calEditing.id);
     persistLocal(); renderAll(); hide($('#calModal'));
     if(state.url){
       doomed.forEach(id=>{ pending[id]='delete'; });
-      if(doomed.length) savePending();
+      updatedNotices.forEach(e=>{ pending[e.id]=e; });
+      if(doomed.length||updatedNotices.length) savePending();
       queueCals().then(()=>flushPending());
     }
     toast('캘린더를 삭제했어요');
@@ -4312,7 +4351,7 @@ function gotoHit(i){
   state.view='day';
   setTab('cal');
   const key=h.key;
-  setTimeout(()=>{ if(OCC.has(key)){ const el=$('[data-key="'+key+'"]'); const r=el?el.getBoundingClientRect():null; openPop(key, r?r.right-20:innerWidth/2, r?r.top+10:innerHeight/2); } },30);
+  setTimeout(()=>{ if(OCC.has(key)){ const safeKey=(window.CSS&&CSS.escape)?CSS.escape(key):String(key).replace(/["\\]/g,'\\$&'); const el=$('[data-key="'+safeKey+'"]'); const r=el?el.getBoundingClientRect():null; openPop(key, r?r.right-20:innerWidth/2, r?r.top+10:innerHeight/2); } },30);
 }
 
 /* ------------------------------------------------------------ 드래그(월간) */
@@ -4325,12 +4364,23 @@ function moveOccurrence(o,delta){
       const l=solarToLunar(YMD(target));
       ev.lunarMonth=l.m; ev.lunarDay=l.d;
       ev.start=YMD(target); ev.end=YMD(target);
-    } else if(ev.allDay){
-      ev.start=YMD(addDays(parseYMD(ev.start),delta));
-      ev.end=YMD(addDays(parseYMD(ev.end),delta));
     } else {
-      ev.start=DT(addDays(parseDT(ev.start),delta));
-      ev.end=DT(addDays(parseDT(ev.end),delta));
+      /* 빈 end(종료일·종료시각 없음)는 원래 시작으로 폴백합니다. start를 먼저 바꾸면
+         폴백이 바뀐 start를 다시 읽어 delta가 두 번 더해지므로, 원래 값을 먼저 붙잡아 둡니다. */
+      const oldStart=ev.start, oldEnd=ev.end||ev.start;
+      if(ev.allDay){
+        ev.start=YMD(addDays(parseYMD(oldStart),delta));
+        ev.end=YMD(addDays(parseYMD(oldEnd),delta));
+      } else {
+        ev.start=DT(addDays(parseDT(oldStart),delta));
+        ev.end=DT(addDays(parseDT(oldEnd),delta));
+      }
+      const rule=evRule(ev);
+      if(rule.freq==='WEEKLY' && rule.byday && rule.byday.length){
+        const shifted=rule.byday.map(d=>BYDAY[((BYDAY.indexOf(d)+delta)%7+7)%7]);
+        ev.rrule=rruleBuild({freq:rule.freq, interval:rule.interval||1, byday:shifted,
+          endType:rule.count?'count':(rule.until?'until':'never'), until:rule.until||'', count:rule.count||0});
+      }
     }
     ev.updatedAt=new Date().toISOString();
     upsertEvent(ev);
@@ -4341,7 +4391,7 @@ function moveOccurrence(o,delta){
       toast('일정 이동을 되돌렸어요');
     });
   };
-  if(ev.repeat && ev.repeat!=='none'){
+  if(evIsRepeating(ev) || (ev.lunar && ev.lunarMonth && ev.lunarDay)){
     confirmDialog({title:'반복 일정 옮기기',body:`반복 일정(${ruleText(ev)})이라 날짜를 옮기면 시리즈 전체가 ${Math.abs(delta)}일 ${delta>0?'뒤로':'앞으로'} 이동합니다.\n계속할까요?`,okText:'옮기기'}).then(ok=>{ if(ok) apply(); });
   } else apply();
 }
@@ -4424,10 +4474,15 @@ function bindTimeGrid(){
       if(!moved && Math.abs(ev.clientY-y0)>4){ moved=true; paint(); }
       if(moved){ endMin=Math.max(startMin+15,m); paint(); }
     };
-    const up=ev=>{
+    const cleanup=()=>{
       document.removeEventListener('pointermove',move);
       document.removeEventListener('pointerup',up);
+      document.removeEventListener('pointercancel',cancel);
       if(box){ box.hidden=true; box.innerHTML=''; }
+    };
+    const cancel=()=>{ cleanup(); };
+    const up=ev=>{
+      cleanup();
       if(moved){
         openModal({date:col.dataset.day,start:minLabel(startMin),end:minLabel(Math.min(1425,endMin)),allDay:false});
       } else {
@@ -4436,6 +4491,7 @@ function bindTimeGrid(){
     };
     document.addEventListener('pointermove',move);
     document.addEventListener('pointerup',up);
+    document.addEventListener('pointercancel',cancel);
   });
   inner.addEventListener('click',e=>{
     const el=e.target.closest('.tev, .ad-chip'); if(!el) return;
@@ -4518,8 +4574,8 @@ function openSettings(){
   setStatus(fbMode()?'쉼':(state.url?'연결됨':'로컬'));
   $('#setWeekStart').value=String(PREFS.weekStart);
   $('#setAppTitle').value=PREFS.appTitle||'내 캘린더';
-  const nCnt=noticeAll().length;
-  $('#setVersion').textContent='내 캘린더 v2.3.1 · 일정 '+state.events.length+'개'+(nCnt?' · 공지 '+nCnt+'개':'')+' · 캘린더 '+state.cals.length+'개 · 육아 일정 '+kidData.events.length+'개'+(fbMode()?' · Firebase 실시간 동기화':'');
+  const nCnt=noticeAll().length, evCnt=state.events.length-nCnt;
+  $('#setVersion').textContent='내 캘린더 v2.3.2 · 일정 '+evCnt+'개'+(nCnt?' · 공지 '+nCnt+'개':'')+' · 캘린더 '+state.cals.length+'개 · 육아 일정 '+kidData.events.length+'개'+(fbMode()?' · Firebase 실시간 동기화':'');
   fbFillConfig();
   renderKidsSettings();
   setMsg(''); setSyncInfo();
@@ -4599,12 +4655,13 @@ function importJSON(file){
   r.readAsText(file);
 }
 function resetAll(){
-  const n=state.events.length;
+  const nCnt=noticeAll().length, evCnt=state.events.length-nCnt;
+  const cntTxt=`일정 ${evCnt}개`+(nCnt?`(공지 ${nCnt}개 포함)`:'');
   const body = fbMode()
-    ? `이 브라우저의 일정 ${n}개를 모두 지울까요?\n\nFirebase 클라우드의 일정도 함께 지우므로 휴대폰·다른 PC에서도 사라집니다.\n되돌릴 수 없습니다.`
+    ? `이 브라우저의 ${cntTxt}를 모두 지울까요?\n\nFirebase 클라우드의 일정도 함께 지우므로 휴대폰·다른 PC에서도 사라집니다.\n되돌릴 수 없습니다.`
     : (state.url
-      ? `이 브라우저의 일정 ${n}개를 모두 지울까요?\n\n연결된 시트의 일정도 함께 지우므로 휴대폰·다른 PC에서도 사라집니다.\n되돌릴 수 없습니다.`
-      : '이 브라우저의 일정을 모두 지울까요?\n연결한 시트의 일정은 지워지지 않습니다.');
+      ? `이 브라우저의 ${cntTxt}를 모두 지울까요?\n\n연결된 시트의 일정도 함께 지우므로 휴대폰·다른 PC에서도 사라집니다.\n되돌릴 수 없습니다.`
+      : `이 브라우저의 ${cntTxt}를 모두 지울까요?\n연결한 시트의 일정은 지워지지 않습니다.`);
   confirmDialog({title:'전체 삭제',body:body,okText:'모두 지우기',danger:true}).then(ok=>{
     if(!ok) return;
     const doomedIds=state.events.map(e=>String(e.id)).filter(Boolean);
@@ -4687,7 +4744,7 @@ function kNormEvent(e,ids){
   const endDate=e.endDate?String(e.endDate).slice(0,10):'';
   const ev={
     id:String(e.id||uid()), title:String(e.title||''),
-    childIds:Array.isArray(e.childIds)?e.childIds.filter(function(x){ return ids.indexOf(x)>=0; }):[],
+    childIds:Array.isArray(e.childIds)?(Array.isArray(ids)?e.childIds.filter(function(x){ return ids.indexOf(x)>=0; }):e.childIds.map(String).filter(Boolean)):[],
     cat:KCATS[e.cat]?e.cat:'etc', color:String(e.color||''), done:!!e.done, doneDates:(Array.isArray(e.doneDates)?e.doneDates:[]).map(String).filter(Boolean), date:date,
     endDate:(endDate&&endDate>date)?endDate:'',
     allDay:!!e.allDay||!e.start,
@@ -5276,7 +5333,7 @@ function renderKidWeek(overrideKh){
       const key=c<TT_DAYS.length?TT_DAYS[c][0]:null;
       if(!key){ h+='<div></div>'; continue; }
       const list=TT_AFTER[key]||[], cur=aft[key]||'';
-      h+='<div class="kafc"><select class="kafs" data-kaftday="'+key+'" aria-label="'+WD[c]+'요일 방과후·돌봄 선택">'
+      h+='<div class="kafc"><select class="kafs" data-kaftday="'+key+'" aria-label="'+TT_DAYS[c][1]+'요일 방과후·돌봄 선택">'
         +'<option value=""'+(cur===''?' selected':'')+'>선택 안 함</option>'
         +'<option value="care"'+(cur==='care'?' selected':'')+'>초1,2 맞춤형 (80분·무료)</option>'
         +'<option value="dol"'+(cur==='dol'?' selected':'')+'>돌봄교실 (하교~17:00)</option>'
@@ -5926,7 +5983,7 @@ function kSaveModal(){
   const allDay=$('#kAllDay').checked;
   const start=allDay?'':($('#kStart').value||'09:00');
   const end=allDay?'':($('#kEnd').value||'');
-  if(!allDay&&end&&kToVal(end)<=kToVal(start)){ toast('끝 시간이 시작보다 빠릅니다'); return; }
+  if(!allDay&&end&&(!endDate||endDate===date)&&kToVal(end)<=kToVal(start)){ toast('끝 시간이 시작보다 빠릅니다'); return; }
   const childIds=$$('#kKidsWrap [data-kk].on').map(function(b){ return b.dataset.kk; });
   const repV=$('#kRep').value;
   let rrule='';
@@ -6267,9 +6324,6 @@ function bindKids(){
     const as=e.target.closest('[data-kaftday]');
     if(as){ ttSetAft(as.dataset.kaftday, as.value); return; }
   });
-  document.addEventListener('keydown',function(e){
-    if(e.key==='Escape'&&!$('#kModal').hidden) kCloseModal();
-  });
   $('#ttmClose').addEventListener('click',ttCloseSettings);
   $('#ttmCancel').addEventListener('click',ttCloseSettings);
   $('#ttmSave').addEventListener('click',ttSaveSettings);
@@ -6410,8 +6464,8 @@ function bind(){
     $('#qaLunarBox').hidden=!isL;
     if(isL){
       const l=solarToLunar($('#qaDate').value||YMD(TODAY));
-      if(!$('#qaLunarM').value) $('#qaLunarM').value=l.m;
-      if(!$('#qaLunarD').value) $('#qaLunarD').value=l.d;
+      $('#qaLunarM').value=l.m;
+      $('#qaLunarD').value=l.d;
     }
   });
   $('#qaDate').addEventListener('change',()=>{
@@ -6472,6 +6526,10 @@ function bind(){
   $('#mSend').addEventListener('click',()=>{
     if(!editing) return;
     const ev=collectForm();
+    const series=editing.isNew?null:state.events.find(x=>x.id===editing.ev.id);
+    if(series && evIsRepeating(series) && editing.occDate){
+      keepSeriesDatesForAll(series, ev, editing.occDate);
+    }
     upsertEvent(ev);
     editing.isNew=false; editing.ev=ev;
     $('#mDelete').hidden=false;
@@ -6487,8 +6545,8 @@ function bind(){
       $('#mAllDay').checked=true; syncAllDay();
       $('#mRepPanel').hidden=true;
       const l=solarToLunar($('#mStartDate').value||YMD(TODAY));
-      if(!$('#mLunarM').value) $('#mLunarM').value=l.m;
-      if(!$('#mLunarD').value) $('#mLunarD').value=l.d;
+      $('#mLunarM').value=l.m;
+      $('#mLunarD').value=l.d;
       return;
     }
     if(v==='none'){ mRepSync(); return; }
@@ -6553,9 +6611,22 @@ function bind(){
   $('#setRefresh').addEventListener('click',manualSync);
   $('#setConnect').addEventListener('click',()=>connectSheet($('#setUrl').value));
   $('#setDisconnect').addEventListener('click',()=>{
-    state.url=''; localStorage.removeItem(LS.url);
-    // 주소에 남아 있는 #s= 링크도 지워 다시 열 때 되살아나지 않게 합니다.
-    if(readHash()||fbHashCfg()){ try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} }
+    state.url=''; FB.sheetUrl=''; localStorage.removeItem(LS.url);
+    $('#setUrl').value='';
+    // 주소에 남아 있는 #s= 링크만 지우고 #fb= 설정은 유지합니다.
+    if(readHash()){
+      try{
+        const cleaned=String(location.hash||'').replace(/([#&])s=[^&]+/,'').replace(/^&/,'#').replace(/^#$/,'');
+        history.replaceState(null,'',location.pathname+location.search+cleaned);
+      }catch(e){}
+    }
+    if(fbMode()){
+      fbClearSheetCfg();
+      fbRender();
+      setMsg('피클 시트 연결을 끊었습니다. Firebase 실시간 동기화는 계속 유지됩니다.');
+      toast('피클 시트 연결을 끊었어요');
+      return;
+    }
     setSync('off'); setStatus('로컬'); setSyncInfo();
     setMsg('연결을 끊었습니다. 일정은 이 브라우저에 남아 있어요.'+(pendingCount()?`\n시트에 못 올린 변경 ${pendingCount()}건은 다시 연결하면 올라갑니다.`:''));
     toast('시트 연결을 끊었어요');
@@ -6787,8 +6858,8 @@ const FB = {
   booting:false, seeded:false, applying:false, serverSeen:false,
   got:{events:false,cals:false,kids:false,profile:false},
   known:{events:new Map(),cals:new Map(),kids:new Map(),profile:null},
-  dirty:new Set(), pendingDel:{}, unsubs:[], timer:null, gotTimer:null,
-  gateHidden:false, sheetUrl:'', tries:0, lastOk:0, authUnsub:null, writeErr:'', metaReady:false,
+  dirty:new Map(), dirtySeq:0, opGen:new Map(), retryKeys:new Set(), pendingDel:{}, unsubs:[], timer:null, gotTimer:null,
+  gateHidden:false, sheetUrl:'', tries:0, lastOk:0, authUnsub:null, writeErr:'', metaReady:false, uiCfg:false,
   lastToast:'', lastToastAt:0
 };
 let fbSeen={project:'',events:[],cals:[],kids:[]};
@@ -6965,14 +7036,20 @@ function fbSeenAdd(col,id){
 }
 /** 실행 취소로 되살린 일정은 '이 기기가 전에 본 문서' 표시를 지워 다시 클라우드로 올립니다.
     (표시가 남아 있으면 fbMirrorCol 이 다른 기기에서 지운 문서로 보고 올리지 않습니다.) */
+function fbDirtyMark(key){ const s=++FB.dirtySeq; FB.dirty.set(key,s); FB.opGen.set(key,s); return s; }
+function fbDirtyClear(key,seq){ if(FB.dirty.get(key)===seq) FB.dirty.delete(key); }
+function fbIsDirty(key){ return FB.dirty.has(key); }
 function fbRevive(col,id){
   try{
     const v=String(id||''); if(!v) return;
+    const key=col+'/'+v;
     if(fbSeen[col]){
       const i=fbSeen[col].indexOf(v);
       if(i>=0){ fbSeen[col].splice(i,1); fbSaveSeen(); }
     }
-    delete FB.pendingDel[col+'/'+v];
+    delete FB.pendingDel[key];
+    FB.opGen.set(key,++FB.dirtySeq);
+    FB.retryKeys.add(key);
   }catch(e){}
   fbMirrorSoon();
 }
@@ -7028,9 +7105,9 @@ function fbOnAuth(u){
     const changed=(FB.uid!==u.uid);
     FB.user=u; FB.uid=u.uid; FB.err=''; FB.status='connecting'; FB.gateHidden=false;
     if(changed){
-      FB.seeded=false; FB.tries=0; FB.serverSeen=false; FB.metaReady=false;
+      FB.seeded=false; FB.tries=0; FB.serverSeen=false; FB.metaReady=false; FB.uiCfg=false;
       FB.known={events:new Map(),cals:new Map(),kids:new Map(),profile:null};
-      FB.dirty=new Set(); FB.pendingDel={};
+      FB.dirty=new Map(); FB.opGen=new Map(); FB.retryKeys=new Set(); FB.pendingDel={};
     }
     fbStartSync();
   }else{
@@ -7137,7 +7214,7 @@ function fbKidFromDoc(d,id){
     list.forEach(function(k){ done[fbStr(k)]=true; });
     return {id:fbStr(s&&s.id), text:fbStr(s&&s.text), done:done};
   });
-  return kNormEvent(src,kidData.children.map(function(c){ return c.id; }));
+  return kNormEvent(src,null);
 }
 function fbKidsProfileDoc(){
   const kids=(kidData.children||[]).map(function(c){
@@ -7186,7 +7263,7 @@ function fbPersistFrom(col){
 }
 function fbApplyDoc(col,id,type,data){
   const key=col+'/'+id;
-  if(FB.dirty.has(key)) return false;
+  if(fbIsDirty(key)) return false;
   if(type!=='removed' && (!data||typeof data!=='object')) return false;
   if(col==='profile'){
     if(type==='removed'){ FB.known.profile=null; return false; }
@@ -7273,6 +7350,11 @@ function fbFirstCheck(){
   if(!FB.uiCfg){ FB.uiCfg=true; fbLoadUiCfg(); }   // 시간표 비교 스위치·학기를 다른 기기와 맞춥니다
   if(!FB.seeded){
     FB.seeded=true;
+    if(!state.cals.length){
+      state.cals=defaultCals();
+      persistLocal();
+      renderAll();
+    }
     fbMirror();                     // 이 브라우저에만 있던 일정·캘린더·육아 데이터를 id 기준으로 병합
     fbPullSheetInbox(true);         // 시트 Inbox(피클 추천 일정)가 있으면 Firebase로 자동 흡수
   }
@@ -7305,6 +7387,13 @@ function fbSaveSheetCfg(){
   if(!fbMode()||!FB.user||!FB.mod||!FB.sheetUrl) return Promise.resolve(false);
   let p;
   try{ p=FB.mod.fs.setDoc(fbSheetCfgRef(),{sheetUrl:FB.sheetUrl,updatedAt:new Date().toISOString()},{merge:true}); }
+  catch(e){ p=Promise.reject(e); }
+  return fbRace(Promise.resolve(p).then(function(){ return true; }),8000,false);
+}
+function fbClearSheetCfg(){
+  if(!fbMode()||!FB.user||!FB.mod) return Promise.resolve(false);
+  let p;
+  try{ p=FB.mod.fs.setDoc(fbSheetCfgRef(),{sheetUrl:'',updatedAt:new Date().toISOString()},{merge:true}); }
   catch(e){ p=Promise.reject(e); }
   return fbRace(Promise.resolve(p).then(function(){ return true; }),8000,false);
 }
@@ -7343,29 +7432,44 @@ function fbLoadUiCfg(){
   fbRace(Promise.resolve(p).then(function(snap){
     if(!snap) return false;
     const has=(typeof snap.exists==='function')?snap.exists():!!snap.exists;
-    if(!has) return false;
-    const d=snap.data()||{};
+    const d=has?(snap.data()||{}):{};
     const stamp=String(d.ttUpdatedAt||'');
-    if(!stamp) return false;
-    if(PREFS.ttUpdatedAt && stamp<=PREFS.ttUpdatedAt) return false;
-    if(typeof d.ttCompare==='boolean') PREFS.ttCompare=d.ttCompare;
-    if(d.ttTerm==='1'||d.ttTerm==='2') PREFS.ttTerm=d.ttTerm;
-    if(d.ttRules&&typeof d.ttRules==='object') PREFS.ttRules=d.ttRules;
-    if(typeof d.ttRulesUpdatedAt==='string') PREFS.ttRulesUpdatedAt=d.ttRulesUpdatedAt;
-    if(d.ttAft&&typeof d.ttAft==='object') PREFS.ttAft=ttNormAft(d.ttAft);
-    PREFS.ttUpdatedAt=stamp;
-    try{ localStorage.setItem(LS.prefs,JSON.stringify(PREFS)); }catch(e){}
-    renderTtCompare();
-    return true;
+    const rStamp=String(d.ttRulesUpdatedAt||'');
+    let changed=false, pushBack=false;
+    if(stamp && (!PREFS.ttUpdatedAt || stamp>PREFS.ttUpdatedAt)){
+      if(typeof d.ttCompare==='boolean') PREFS.ttCompare=d.ttCompare;
+      if(d.ttTerm==='1'||d.ttTerm==='2') PREFS.ttTerm=d.ttTerm;
+      if(d.ttAft&&typeof d.ttAft==='object') PREFS.ttAft=ttNormAft(d.ttAft);
+      PREFS.ttUpdatedAt=stamp;
+      changed=true;
+    } else if(PREFS.ttUpdatedAt && (!stamp || PREFS.ttUpdatedAt>stamp)){
+      pushBack=true;
+    }
+    if(rStamp && (!PREFS.ttRulesUpdatedAt || rStamp>PREFS.ttRulesUpdatedAt)){
+      if(d.ttRules&&typeof d.ttRules==='object') PREFS.ttRules=ttNormRules(d.ttRules);
+      PREFS.ttRulesUpdatedAt=rStamp;
+      changed=true;
+    } else if(PREFS.ttRulesUpdatedAt && (!rStamp || PREFS.ttRulesUpdatedAt>rStamp)){
+      pushBack=true;
+    } else if(!rStamp && stamp && (!PREFS.ttRulesUpdatedAt || stamp>PREFS.ttRulesUpdatedAt) && d.ttRules&&typeof d.ttRules==='object'){
+      PREFS.ttRules=ttNormRules(d.ttRules);
+      changed=true;
+    }
+    if(changed){
+      try{ localStorage.setItem(LS.prefs,JSON.stringify(PREFS)); }catch(e){}
+      renderTtCompare();
+    }
+    if(pushBack) fbSaveUiCfg();
+    return changed;
   }),6000,false).then(function(changed){
     if(changed && state.tab==='kidWeek') renderKidWeek();
   });
 }
-let fbInboxAt=0;
+let fbInboxAt=0, fbInboxBusy=false;
 /** 「피클」 캘린더를 찾고, 없으면 만들어 이 기기·클라우드에 저장한 뒤 돌려줍니다.
     (피클이 넣은 일정이 다른 캘린더로 흘러들지 않도록, 첫 캘린더로 대신하지 않습니다) */
 function fbPickleCal(){
-  let c=state.cals.find(function(x){ return String(x.name||'').trim()==='피클'||String(x.id)==='피클'; });
+  let c=state.cals.find(function(x){ return String(x.id)==='pickle'||String(x.name||'').trim()==='피클'||String(x.id)==='피클'; });
   if(c) return c;
   const used=state.cals.map(function(x){ return String(x.color||'').toLowerCase(); });
   const fresh=['#8e24aa','#0b8043','#3f51b5','#e67c73','#7986cb'].find(function(k){ return used.indexOf(k)<0; });
@@ -7377,13 +7481,13 @@ function fbPickleCal(){
 }
 /** 시트 Inbox(다른 피클이 `pickle-` 로 넣어 둔 일정)를 읽어 앱의 「피클」 캘린더로 옮깁니다. */
 function fbPullSheetInbox(force){
-  if(!fbMode()||!FB.user||!FB.seeded||!FB.sheetUrl) return;
+  if(!fbMode()||!FB.user||!FB.seeded||!FB.sheetUrl||fbInboxBusy) return;
   if(!state.cals.length) return;               // 캘린더 목록을 아직 못 받았으면 다음 기회에
   const now=Date.now();
   /* 화면 복귀·1분 주기 확인은 45초에 한 번만, 동기화 버튼·시트 주소 저장처럼
      사용자가 직접 시작한 경우(force)는 바로 읽습니다. */
   if(force!==true && now-fbInboxAt<45000) return;
-  fbInboxAt=now;
+  fbInboxAt=now; fbInboxBusy=true;
   let doneMap={};
   try{ doneMap=JSON.parse(localStorage.getItem('pcal.inbox.done')||'{}')||{}; }catch(e){}
   apiGet('load',null,FB.sheetUrl).then(function(r){
@@ -7395,7 +7499,8 @@ function fbPullSheetInbox(force){
     if(!rows.length) return;
     let targetCalId='', added=0;
     const imported=[];
-    rows.forEach(function(e){
+    rows.forEach(function(raw){
+      const e=evFromSheet(raw);
       const id=String((e&&e.id)||'');
       if(state.events.some(function(x){ return String(x.id)===id; })){ doneMap[id]=1; return; }
       const allDay=(e.allDay==='Y'||e.allDay===true);
@@ -7407,12 +7512,17 @@ function fbPullSheetInbox(force){
         allDay:allDay,
         repeat:String(e.repeat||'none')||'none',
         rrule:String(e.rrule||''),
-        exdates:[],
+        exdates:Array.isArray(e.exdates)?e.exdates.slice():[],
         calId:'',
         location:String(e.location||''),
         memo:String(e.memo||''),
         color:String(e.color||''),
-        done:false,
+        done:!!e.done,
+        doneDates:Array.isArray(e.doneDates)?e.doneDates.slice():[],
+        lunar:!!e.lunar,
+        lunarMonth:Number(e.lunarMonth)||0,
+        lunarDay:Number(e.lunarDay)||0,
+        lunarFrom:String(e.lunarFrom||''),
         googleId:'',
         googleSentAt:'',
         updatedAt:new Date().toISOString()
@@ -7420,16 +7530,19 @@ function fbPullSheetInbox(force){
       if(!ev.start) return;
       if(!targetCalId) targetCalId=fbPickleCal().id;    // 필요할 때만 「피클」 캘린더를 만듭니다
       ev.calId=targetCalId;
-      upsertEvent(ev);
+      state.events.push(ev);
       doneMap[id]=1; added++; imported.push(id);
     });
     try{ localStorage.setItem('pcal.inbox.done',JSON.stringify(doneMap)); }catch(e){}
-    if(added) toast('피클 일정 '+added+'건을 가져왔어요');
+    if(added){
+      persistLocal(); renderAll(); fbMirror();
+      toast('피클 일정 '+added+'건을 가져왔어요');
+    }
     /* 가져온 줄은 시트에서 지워 다음 읽기에 또 들어오지 않게 합니다(한 건씩, 응답을 기다리며). */
-    imported.reduce(function(p,id){
+    return imported.reduce(function(p,id){
       return p.then(function(){ return apiGet('deleteEvent',{id:id},FB.sheetUrl); }).catch(function(){});
     },Promise.resolve());
-  }).catch(function(){ fbInboxAt=0; });   // 실패(오프라인 등)하면 다음 기회에 바로 다시 시도
+  }).catch(function(){ fbInboxAt=0; }).then(function(){ fbInboxBusy=false; });
 }
 
 /* --------------------------------------------------------- 보내기 (바뀐 것만) */
@@ -7445,7 +7558,11 @@ function fbMirror(){
     fbMirrorCol('cals',state.cals.map(function(c){ return {id:c&&c.id,data:fbCalToDoc(c)}; }));
     fbMirrorCol('kids',kidData.events.map(function(e){ return {id:e&&e.id,data:fbKidToDoc(e)}; }));
     fbMirrorProfile();
-    Object.keys(FB.pendingDel).forEach(function(k){ const p=FB.pendingDel[k]; fbDeleteNow(p.col,p.id); });
+    Object.keys(FB.pendingDel).forEach(function(k){
+      if(fbIsDirty(k)) return;
+      const p=FB.pendingDel[k];
+      if(p) fbDeleteNow(p.col,p.id);
+    });
   }catch(e){ /* 한 문서의 형식 오류가 나머지 저장을 막지 않게 */ }
 }
 function fbMirrorCol(col,items){
@@ -7455,34 +7572,39 @@ function fbMirrorCol(col,items){
     const id=fbStr(it&&it.id);
     if(!id) return;
     seenIds.add(id);
+    const key=col+'/'+id;
     const prev=store.get(id);
+    const retry=FB.retryKeys.has(key);
     if(prev){
-      if(fbSig(prev)!==fbSig(it.data)) fbWrite(col,id,it.data);
+      if(retry || fbSig(prev)!==fbSig(it.data)) fbWrite(col,id,it.data);
       return;
     }
-    if(fbSeenHas(col,id)) return;      // 이 기기가 전에 본 문서 = 다른 기기에서 지운 것
-    if(!FB.seeded) return;             // 첫 병합은 서버 스냅샷을 본 뒤에
+    if(fbSeenHas(col,id) && !retry) return;   // 이 기기가 전에 본 문서 = 다른 기기에서 지운 것 (쓰기 실패 재시도 제외)
+    if(!FB.seeded) return;                     // 첫 병합은 서버 스냅샷을 본 뒤에
     fbWrite(col,id,it.data);
   });
   if(!FB.seeded) return;
   Array.from(store.keys()).forEach(function(id){
     if(seenIds.has(String(id))) return;
-    if(FB.dirty.has(col+'/'+id)) return;
+    if(fbIsDirty(col+'/'+id)) return;
     fbDelete(col,id);
   });
 }
 function fbMirrorProfile(){
   const doc=fbKidsProfileDoc();
   const prev=FB.known.profile;
-  if(prev && fbSig(prev)===fbSig(doc)) return;
+  const retry=FB.retryKeys.has('profile/main');
+  if(prev && !retry && fbSig(prev)===fbSig(doc)) return;
   if(!prev && !FB.seeded) return;
-  if(prev && prev.updatedAt && (!doc.updatedAt || doc.updatedAt < prev.updatedAt)) return;
+  if(prev && !retry && prev.updatedAt && (!doc.updatedAt || doc.updatedAt < prev.updatedAt)) return;
   fbWrite('profile','main',doc);
 }
 function fbWrite(col,id,data){
   if(!FB.user||!FB.mod) return;
   const key=col+'/'+id;
-  FB.dirty.add(key);
+  const prevVal=(col==='profile')?FB.known.profile:FB.known[col].get(String(id));
+  const seq=fbDirtyMark(key);
+  delete FB.pendingDel[key];
   if(col==='profile') FB.known.profile=data; else FB.known[col].set(String(id),data);
   if(FB.status==='on'){ FB.status='busy'; fbRender(); }
   const F=FB.mod.fs;
@@ -7490,36 +7612,48 @@ function fbWrite(col,id,data){
   try{ p=F.setDoc(fbRefFor(col,String(id)),data); }
   catch(err){ p=Promise.reject(err); }
   Promise.resolve(p).then(function(){
-    if(col!=='profile') fbSeenAdd(col,id);
+    if(FB.opGen.get(key)===seq){
+      FB.retryKeys.delete(key);
+      if(col!=='profile') fbSeenAdd(col,id);
+    }
     FB.lastOk=Date.now(); FB.err=''; FB.writeErr='';
     FB.status=navigator.onLine===false?'offline':'on';
     fbRender();
   }).catch(function(err){
-    if(col==='profile') FB.known.profile=null; else FB.known[col].delete(String(id));
+    if(FB.opGen.get(key)===seq){
+      FB.retryKeys.add(key);
+      if(col==='profile') FB.known.profile=prevVal||null;
+      else if(prevVal!==undefined) FB.known[col].set(String(id),prevVal);
+      else FB.known[col].delete(String(id));
+    }
     fbWriteFailed(err);
-  }).then(function(){ FB.dirty.delete(key); });
+  }).then(function(){ fbDirtyClear(key,seq); });
 }
 function fbDelete(col,id){
   if(!FB.user||!FB.mod) return;
-  FB.pendingDel[col+'/'+id]={col:col,id:String(id)};
+  const key=col+'/'+id;
+  FB.pendingDel[key]={col:col,id:String(id)};
   fbDeleteNow(col,id);
 }
 function fbDeleteNow(col,id){
   const key=col+'/'+id;
-  FB.dirty.add(key);
+  const seq=fbDirtyMark(key);
   const F=FB.mod.fs;
   let p;
   try{ p=F.deleteDoc(fbRefFor(col,String(id))); }
   catch(err){ p=Promise.reject(err); }
   Promise.resolve(p).then(function(){
-    delete FB.pendingDel[key];
-    if(col!=='profile') FB.known[col].delete(String(id));
+    if(FB.opGen.get(key)===seq){
+      delete FB.pendingDel[key];
+      FB.retryKeys.delete(key);
+      if(col!=='profile') FB.known[col].delete(String(id));
+    }
     FB.lastOk=Date.now(); FB.err=''; FB.writeErr='';
     FB.status=navigator.onLine===false?'offline':'on';
     fbRender();
   }).catch(function(err){
     fbWriteFailed(err);
-  }).then(function(){ FB.dirty.delete(key); });
+  }).then(function(){ fbDirtyClear(key,seq); });
 }
 /** 전체 삭제 시 writeBatch로 450건씩 묶어 지웁니다(단건 요청 폭주 방지). */
 function fbBatchDeleteEvents(ids){
@@ -7531,19 +7665,25 @@ function fbBatchDeleteEvents(ids){
   const CHUNK=450;
   const chunks=[];
   for(let i=0;i<targetIds.length;i+=CHUNK) chunks.push(targetIds.slice(i,i+CHUNK));
+  const seqMap=new Map();
   FB.status='busy'; fbRender();
   chunks.reduce(function(p,chunk){
     return p.then(function(){
       const batch=F.writeBatch(FB.db);
       chunk.forEach(function(id){
-        FB.dirty.add('events/'+id);
+        const key='events/'+id;
+        seqMap.set(id,fbDirtyMark(key));
         batch.delete(fbRefFor('events',id));
       });
       return batch.commit().then(function(){
         chunk.forEach(function(id){
-          FB.known.events.delete(id);
-          delete FB.pendingDel['events/'+id];
-          FB.dirty.delete('events/'+id);
+          const key='events/'+id, seq=seqMap.get(id);
+          if(FB.opGen.get(key)===seq){
+            FB.known.events.delete(id);
+            delete FB.pendingDel[key];
+            FB.retryKeys.delete(key);
+          }
+          fbDirtyClear(key,seq);
         });
       });
     });
@@ -7552,7 +7692,7 @@ function fbBatchDeleteEvents(ids){
     FB.status=navigator.onLine===false?'offline':'on';
     fbRender();
   }).catch(function(err){
-    targetIds.forEach(function(id){ FB.dirty.delete('events/'+id); });
+    targetIds.forEach(function(id){ if(seqMap.has(id)) fbDirtyClear('events/'+id,seqMap.get(id)); });
     fbWriteFailed(err);
   });
 }
@@ -7597,7 +7737,8 @@ function fbRenderChip(){
     text='실시간 동기화 중'+(t?' · '+pad(t.getHours())+':'+pad(t.getMinutes()):'');
   }
   chip.classList.toggle('on',cls==='on');
-  chip.classList.toggle('busy',cls==='busy'||cls==='locked');
+  chip.classList.toggle('busy',cls==='busy');
+  chip.classList.toggle('locked',cls==='locked');
   chip.classList.toggle('error',cls==='error');
   tx.textContent=text;
 }
@@ -7648,9 +7789,10 @@ function fbRenderSettings(){
   const note=$('#setSheetNote'); if(note) note.hidden=!fbMode();
   /* Firebase 모드에서도 시트 주소(setUrl·setConnect)와 새로 고침(setRefresh → fbManual)은
      「피클」 일정을 당겨오는 데 쓰이므로 열어 둡니다. */
-  ['setUpload','setPushLocal','setDisconnect','setCopyLink'].forEach(function(id){
+  ['setUpload','setPushLocal','setCopyLink'].forEach(function(id){
     const el=$('#'+id); if(el) el.disabled=fbMode();
   });
+  const dBtn=$('#setDisconnect'); if(dBtn) dBtn.disabled=fbMode()&&!FB.sheetUrl;
   ['setUrl','setConnect','setRefresh'].forEach(function(id){
     const el=$('#'+id); if(el) el.disabled=false;
   });
@@ -7670,34 +7812,50 @@ function fbSaveFromInput(){
   const res=fbParseConfig($('#fbConfig').value);
   if(!res.ok){ fbSetMsg(res.error); toast('Firebase 설정을 읽지 못했어요'); return; }
   const before=FB.cfg?JSON.stringify(FB.cfg):'';
+  const changed=(before!==JSON.stringify(res.cfg));
   fbSaveCfg(res.cfg);
-  if(before!==JSON.stringify(res.cfg)){ fbSeen={project:'',events:[],cals:[],kids:[]}; fbSaveSeen(); }
+  if(fbHashCfg()){
+    try{
+      const cleaned=String(location.hash||'').replace(/([#&])fb=[^&]+/,'').replace(/^&/,'#').replace(/^#$/,'');
+      history.replaceState(null,'',location.pathname+location.search+cleaned);
+    }catch(e){}
+  }
+  if(changed){ fbSeen={project:'',events:[],cals:[],kids:[]}; fbSaveSeen(); }
   fbSetMsg('Firebase 설정을 저장했습니다. Google 로그인을 해 주세요.');
   fbFillConfig();
   fbTeardown();
-  if(before!==JSON.stringify(res.cfg)) fbDestroyApp();
-  FB.seeded=false; FB.tries=0; FB.metaReady=false;
+  FB.seeded=false; FB.tries=0; FB.metaReady=false; FB.uiCfg=false;
   FB.known={events:new Map(),cals:new Map(),kids:new Map(),profile:null};
-  fbBoot();
+  (changed?fbDestroyApp():Promise.resolve()).then(function(){ fbBoot(); });
   toast('Firebase 설정을 저장했어요');
 }
 function fbTeardown(){
   fbStopSync();
+  if(FB.timer){ clearTimeout(FB.timer); FB.timer=null; }
   if(FB.authUnsub){ try{ FB.authUnsub(); }catch(e){} FB.authUnsub=null; }
-  FB.user=null; FB.uid=''; FB.status='off'; FB.err=''; FB.writeErr='';
-  FB.dirty=new Set(); FB.pendingDel={};
+  FB.user=null; FB.uid=''; FB.status='off'; FB.err=''; FB.writeErr=''; FB.uiCfg=false;
+  FB.dirty=new Map(); FB.opGen=new Map(); FB.retryKeys=new Set(); FB.pendingDel={};
   FB.known={events:new Map(),cals:new Map(),kids:new Map(),profile:null};
 }
 /** 설정을 바꾸면 예전 Firebase 앱을 버리고 새 설정으로 다시 시작합니다. */
 function fbDestroyApp(){
-  try{
-    if(FB.app && FB.mod && FB.mod.app.deleteApp) FB.mod.app.deleteApp(FB.app).catch(function(){});
-  }catch(e){}
+  const app=FB.app, mod=FB.mod;
   FB.app=null; FB.auth=null; FB.db=null; FB.mod=null; FB.authUnsub=null;
+  try{
+    if(app && mod && mod.app && typeof mod.app.deleteApp==='function'){
+      return Promise.resolve(mod.app.deleteApp(app)).catch(function(){});
+    }
+  }catch(e){}
+  return Promise.resolve();
 }
 function fbLogin(){
   if(!fbMode()){ fbSetMsg('먼저 Firebase 설정을 저장해 주세요.'); return; }
-  if(!FB.mod||!FB.auth){ fbBoot(); setTimeout(fbLogin,1200); return; }
+  if(!FB.mod||!FB.auth){
+    fbBoot();
+    fbSetMsg('Firebase를 불러오는 중입니다. 잠시 후 다시 로그인을 눌러 주세요.');
+    toast('Firebase 연결 준비 중이에요 — 잠시 후 다시 눌러 주세요');
+    return;
+  }
   const A=FB.mod.auth;
   let provider;
   try{ provider=new A.GoogleAuthProvider(); provider.setCustomParameters({prompt:'select_account'}); }
@@ -7740,6 +7898,7 @@ function fbTurnOff(){
     if(!ok) return;
     fbTeardown(); fbClearCfg();
     FB.gateHidden=false; FB.status='off';
+    if(!state.cals.length) state.cals=defaultCals();
     state.url=FB.sheetUrl||localStorage.getItem(LS.url)||'';
     if(readHash()||fbHashCfg()){ try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} }
     setStatus(state.url?'연결됨':'로컬');
@@ -7794,10 +7953,17 @@ function init(){
   }
   else state.url=localStorage.getItem(LS.url)||'';
   /* Firebase 실시간 동기화를 쓰면 예전 시트 동기화는 쉼니다(설정은 그대로 보관). */
+  const hadFbHash=!!fbHashCfg();
   fbLoadCfg(); fbLoadSeen();
+  if(hadFbHash){
+    try{
+      const cleaned=String(location.hash||'').replace(/([#&])fb=[^&]+/,'').replace(/^&/,'#').replace(/^#$/,'');
+      history.replaceState(null,'',location.pathname+location.search+cleaned);
+    }catch(e){}
+  }
   FB.sheetUrl=state.url;
   if(fbMode()) state.url='';
-  if(!state.cals.length) state.cals=defaultCals();
+  if(!state.cals.length && !fbMode()) state.cals=defaultCals();
   purgeSavedDemo();
   if(qs.get('d')){ const d=parseYMD(qs.get('d')); if(!isNaN(d.getTime())){ state.cursor=d; state.miniCursor=new Date(d.getFullYear(),d.getMonth(),1); } }
   if(qs.get('view')){ const v=qs.get('view'); if(['month','week','day','schedule'].indexOf(v)>=0) state.view=v; }
@@ -7823,7 +7989,7 @@ function init(){
   fbRender();
   if(fbMode()){
     /* 설정이 있으면 Google 로그인 전까지 잠깁니다 — 저장된 설정만으로는 아무것도 읽지 않습니다. */
-    if(window.LoadGate && !(function(){ try{ const v=localStorage.getItem(LS.events); return !!(v&&v.length>2); }catch(e){ return false; } })()) LoadGate.show('클라우드에서 불러오는 중…');
+    if(window.LoadGate && !(function(){ try{ const v1=localStorage.getItem(LS.events), v2=localStorage.getItem(KLS.events); return !!((v1&&v1.length>2)||(v2&&v2.length>2)); }catch(e){ return false; } })()) LoadGate.show('클라우드에서 불러오는 중…');
     fbBoot();
   }
   if(state.url){

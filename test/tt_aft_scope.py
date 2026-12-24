@@ -309,6 +309,20 @@ with sync_playwright() as pw:
     pg2.click('#scopeFoot [data-ttscope="week"]')
     pg2.wait_for_timeout(450)
     check("마이그레이션 뒤 '이 주간만' 변경은 그 주에만", sels(pg2).get("wed") == "wed-flute" and wkA != wk0, sels(pg2))
+    # 선택 변경(다른 수업으로 바꾸기) : 창 제목·본문에 지금 값 → 새 값 · 같은 범위에 덮어쓰기
+    pg2.locator('#kidWeek select[data-kaftday="wed"]').select_option("wed-dance")
+    pg2.wait_for_timeout(320)
+    ttl = pg2.inner_text("#scopeTitle").strip()
+    body_txt = pg2.inner_text("#scopeBody").strip()
+    check("변경: 범위 창 제목 '방과후·돌봄 저장'", ttl == "방과후·돌봄 저장", ttl)
+    check("변경: 본문에 지금 값 → 새 값(플루트 → 방송댄스)", "플루트" in body_txt and "방송댄스" in body_txt and "→" in body_txt, body_txt)
+    pg2.click('#scopeFoot [data-ttscope="week"]')
+    pg2.wait_for_timeout(450)
+    check("변경: 이 주간만 → 수가 방송댄스로 바뀜", sels(pg2).get("wed") == "wed-dance", sels(pg2))
+    rM = rules(pg2)
+    check("변경: overrides[A].days에 월 돌봄·수 방송댄스",
+          rM["r"]["overrides"].get(wkA, {}).get("days", {}).get("mon") == "dol"
+          and rM["r"]["overrides"].get(wkA, {}).get("days", {}).get("wed") == "wed-dance", rM["r"]["overrides"])
     pg2.click('#kidWeek [data-kweek="0"]')
     pg2.wait_for_timeout(350)
     check("마이그레이션 뒤 다음 주는 여전히 예전 값(월 돌봄·화 놀이교실·수 없음)",

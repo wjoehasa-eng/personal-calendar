@@ -1,8 +1,9 @@
 """
-내 캘린더 — 하교 가로선 주간 규칙 범위(이 주간만 / 이 주간 및 향후 일정 / 모든 일정 / 취소) 검증 (Playwright)
+내 캘린더 — 하교 가로선 주간 규칙 범위(기간 지정 / 이 주간만 / 이 주간 및 향후 / 모든 주 / 취소) 검증 (Playwright)
 ==========================================================================================
+v2.3.4: 적용 범위는 시간 설정 창(#ttModal) 안에서 고릅니다(기본 '기간 지정', 기간 자체는 test/tt_ranges.py).
 기본은 매주 이어지는 반복 규칙(base)이고, 주간마다 예외(overrides)·향후 변경(fromWeeks)을 둡니다.
-표시 값: overrides[weekKey] → fromWeeks 중 from<=weekKey 가장 최근 → base
+표시 값: overrides[weekKey] → ranges(덮는 것 중 최신) → fromWeeks 중 from<=weekKey 가장 최근 → base
 
 A. A주에서 '이 주간만' 수정 → A주만 바뀌고 A-1주·A+1주는 그대로
 B. B주에서 '이 주간 및 향후 일정' 수정 → B주·B+1주는 바뀌고 B-1주는 그대로(앞선 A주 예외도 유지)
@@ -15,6 +16,7 @@ E. 새로고침 뒤 유지 · 1학기 기본값으로 되살리기 · 콘솔 오
        배포본 검증: PCAL_BASE=https://.../index.html python3 test/tt_scope.py
 결과·스크린샷: 기본 verification/2026-12-24-tt-scope/ , PCAL_OUT 로 위치 변경
 """
+import datetime as dt
 import functools, http.server, json, os, pathlib, socketserver, threading
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -98,11 +100,15 @@ def fill(page, changes):
 
 
 def save_with_scope(page, scope):
+    page.click('#ttmScopes [data-ttmscope="%s"]' % scope)
+    page.wait_for_timeout(150)
     page.click("#ttmSave")
-    page.wait_for_timeout(350)
-    assert page.locator("#scope").is_visible(), "범위 선택 창이 뜨지 않았습니다"
-    page.click('#scopeFoot [data-ttscope="%s"]' % scope)
     page.wait_for_timeout(500)
+
+
+def scope_label(page):
+    return page.evaluate(
+        """()=>{const b=document.querySelector('#ttmScopes [aria-pressed=\"true\"]'); return b?b.textContent.trim():null;}""")
 
 
 with sync_playwright() as pw:
@@ -136,14 +142,20 @@ with sync_playwright() as pw:
     keyA = go_week(page, -1)
     check("A주 기준값 월 12:40/13:40", labels(page, "mon") == ["12:40", "13:40"], labels(page, "mon"))
     open_modal(page)
+    friA = (dt.date.fromisoformat(keyA) + dt.timedelta(days=4)).isoformat()
+    check("모달 기본 적용 범위는 '기간 지정' · 날짜는 이 주 월~금",
+          scope_label(page) == "기간 지정" and page.input_value("#ttmStart") == keyA
+          and page.input_value("#ttmEnd") == friA,
+          (scope_label(page), page.input_value("#ttmStart"), page.input_value("#ttmEnd")))
     fill(page, {("mon", "h"): "12:30", ("mon", "d"): "13:30"})
     page.screenshot(path=str(OUT / "01-A-edit-modal.png"))
+    labels_scope = [b.inner_text().strip() for b in page.locator("#ttmScopes button").all()]
+    check("적용 범위 선택 4개(기간 지정·이 주간만·이 주간 및 향후·모든 주)",
+          labels_scope == ["기간 지정", "이 주간만", "이 주간 및 향후", "모든 주"], labels_scope)
+    page.click('#ttmScopes [data-ttmscope="week"]')
+    page.wait_for_timeout(150)
+    page.screenshot(path=str(OUT / "02-scope-week.png"))
     page.click("#ttmSave")
-    page.wait_for_timeout(350)
-    labels_scope = [b.inner_text().strip() for b in page.locator("#scopeFoot button").all()]
-    check("범위 창 버튼 4개", labels_scope == ["이 주간만", "이 주간 및 향후 일정", "모든 일정", "취소"], labels_scope)
-    page.screenshot(path=str(OUT / "02-A-scope-dialog.png"))
-    page.click('#scopeFoot [data-ttscope="week"]')
     page.wait_for_timeout(500)
     check("A주: 이 주간만 → A주 월 12:30/13:30", labels(page, "mon") == ["12:30", "13:30"], labels(page, "mon"))
     rA = rules(page)
@@ -210,29 +222,21 @@ with sync_playwright() as pw:
     before = page.evaluate("()=>localStorage.getItem('pcal.prefs')")
     open_modal(page)
     fill(page, {("fri", "h"): "11:11"})
-    page.click("#ttmSave")
-    page.wait_for_timeout(350)
-    check("취소 전 범위 창", page.locator("#scope").is_visible())
-    page.click('#scopeFoot [data-ttscope="cancel"]')
-    page.wait_for_timeout(300)
-    check("취소 → 범위 창만 닫히고 설정 창 유지·규칙 그대로",
-          page.locator("#scope").is_hidden() and page.locator("#ttModal").is_visible()
-          and page.evaluate("()=>localStorage.getItem('pcal.prefs')") == before)
+    page.click('#ttmScopes [data-ttmscope="week"]')
+    page.wait_for_timeout(150)
     page.click("#ttmCancel")
     page.wait_for_timeout(300)
+    check("취소 → 설정 창 닫힘·규칙 그대로",
+          page.locator("#ttModal").is_hidden()
+          and page.evaluate("()=>localStorage.getItem('pcal.prefs')") == before)
     check("취소 뒤 금요일 그대로 12:40/13:40", labels(page, "fri") == ["12:40", "13:40"], labels(page, "fri"))
 
     # ================================================================ D. 삭제(비우기 저장) 범위
     # ① 이 주간만 삭제 — C주만 숨김
     open_modal(page)
     page.click("#ttmClear")
-    page.click("#ttmSave")
-    page.wait_for_timeout(350)
-    check("비우고 저장 → '하교 가로선 지우기' 창", page.locator("#scope").is_visible()
-          and "지우기" in page.inner_text("#scopeTitle"), page.inner_text("#scopeTitle"))
-    page.screenshot(path=str(OUT / "05-delete-scope.png"))
-    page.click('#scopeFoot [data-ttscope="week"]')
-    page.wait_for_timeout(500)
+    save_with_scope(page, "week")
+    check("비우고 저장 → 안내 토스트", "지웠" in page.inner_text("#toast"), page.inner_text("#toast"))
     check("C주만 삭제 → C주 가로선 0", line_count(page) == 0, line_count(page))
     check("C주 삭제는 {deleted:true} 마스킹", rules(page)["overrides"].get(keyC) == {"deleted": True}, rules(page)["overrides"])
     go_week(page, 1)
@@ -242,10 +246,7 @@ with sync_playwright() as pw:
     check("D주는 아직 보임", line_count(page) > 0, line_count(page))
     open_modal(page)
     page.click("#ttmClear")
-    page.click("#ttmSave")
-    page.wait_for_timeout(350)
-    page.click('#scopeFoot [data-ttscope="future"]')
-    page.wait_for_timeout(500)
+    save_with_scope(page, "future")
     check("D주: 이 주간 및 향후 삭제 → D주 가로선 0", line_count(page) == 0, line_count(page))
     rD = rules(page)
     check("fromWeeks에 deleted:true from=D",
@@ -258,21 +259,18 @@ with sync_playwright() as pw:
     check("D보다 앞선 B주는 보임", line_count(page) > 0, line_count(page))
     go_week(page, 0)
     check("W0도 보임", line_count(page) > 0, line_count(page))
-    # ③ 모든 일정 삭제 — 전 주간 숨김
+    # ③ 모든 주 삭제 — 전 주간 숨김
     go_week(page, 4)
     open_modal(page)
     check("D+1주 모달은 비어 있음", page.evaluate("()=>[...document.querySelectorAll('#ttmRows input')].every(i=>i.value==='')"))
-    page.click("#ttmSave")
-    page.wait_for_timeout(350)
-    page.click('#scopeFoot [data-ttscope="all"]')
-    page.wait_for_timeout(500)
-    check("모든 일정 삭제 → D+1주 가로선 0", line_count(page) == 0, line_count(page))
+    save_with_scope(page, "all")
+    check("모든 주 삭제 → D+1주 가로선 0", line_count(page) == 0, line_count(page))
     rE = rules(page)
-    check("모든 일정 삭제 → base null·fromWeeks/overrides 비움",
-          rE["base"] is None and rE["fromWeeks"] == [] and rE["overrides"] == {}, rE)
+    check("모든 주 삭제 → base null·fromWeeks/overrides/ranges 비움",
+          rE["base"] is None and rE["fromWeeks"] == [] and rE["overrides"] == {} and rE.get("ranges") == [], rE)
     for off in (0, 1, -1, -2):
         go_week(page, off)
-        check(f"모든 일정 삭제 → {off:+d}주도 숨김", line_count(page) == 0, line_count(page))
+        check(f"모든 주 삭제 → {off:+d}주도 숨김", line_count(page) == 0, line_count(page))
     page.screenshot(path=str(OUT / "06-all-deleted.png"))
 
     # ================================================================ E. 새로고침 유지 + 되살리기
@@ -284,11 +282,8 @@ with sync_playwright() as pw:
     check("모두 지운 뒤 모달 칸 비어 있음", page.evaluate("()=>[...document.querySelectorAll('#ttmRows input')].every(i=>i.value==='')"))
     page.click('#ttModal [data-ttpreset="1"]')
     page.wait_for_timeout(150)
-    page.click("#ttmSave")
-    page.wait_for_timeout(350)
-    page.click('#scopeFoot [data-ttscope="all"]')
-    page.wait_for_timeout(500)
-    check("1학기 기본값 + 모든 일정 → 되살아남(월 12:40/13:40)", labels(page, "mon") == ["12:40", "13:40"], labels(page, "mon"))
+    save_with_scope(page, "all")
+    check("1학기 기본값 + 모든 주 → 되살아남(월 12:40/13:40)", labels(page, "mon") == ["12:40", "13:40"], labels(page, "mon"))
     page.reload(wait_until="load")
     page.wait_for_timeout(900)
     check("새로고침 뒤 되살린 규칙 유지", labels(page, "mon") == ["12:40", "13:40"] and labels(page, "tue") == ["13:40", "14:30"],

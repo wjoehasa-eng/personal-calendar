@@ -351,23 +351,23 @@ def run_viewport(pw, label, width, height, deep):
         check(f"{label}·취소로 설정 창 닫힘", page.locator("#ttModal").is_hidden())
 
     if deep:
-        # 직접 입력 → 저장 → 범위 선택(취소는 변화 없음 / 이 주간만 반영) → 새로고침 유지
+        # 직접 입력 → 범위 선택(취소는 변화 없음 / 이 주간만 반영) → 새로고침 유지
         before = page.evaluate("()=>localStorage.getItem('pcal.prefs')")
         page.fill('#ttmRows input[data-ttday="mon"][data-ttwho="h"]', "12:30")
-        page.click("#ttmSave")
-        page.wait_for_timeout(400)
-        check(f"{label}·저장 누르면 범위 선택 창", page.locator("#scope").is_visible())
-        labels = [b.inner_text().strip() for b in page.locator("#scopeFoot button").all()]
-        check(f"{label}·범위 4개(이 주간만·이 주간 및 향후·모든 일정·취소)",
-              labels == ["이 주간만", "이 주간 및 향후 일정", "모든 일정", "취소"], labels)
+        labels = [b.inner_text().strip() for b in page.locator("#ttmScopes button").all()]
+        check(f"{label}·적용 범위 4개(기간 지정·이 주간만·이 주간 및 향후·모든 주)",
+              labels == ["기간 지정", "이 주간만", "이 주간 및 향후", "모든 주"], labels)
         page.screenshot(path=str(OUT / f"{label}-04-scope.png"))
-        page.click('#scopeFoot [data-ttscope="cancel"]')
+        page.click("#ttmCancel")
         page.wait_for_timeout(300)
-        check(f"{label}·취소 → 변화 없음(설정 창 유지)", page.locator("#scope").is_hidden() and page.locator("#ttModal").is_visible()
+        check(f"{label}·취소 → 변화 없음(설정 창 닫힘)", page.locator("#ttModal").is_hidden()
               and page.evaluate("()=>localStorage.getItem('pcal.prefs')") == before)
+        page.click("#ttCompare [data-ttsettings]")
+        page.wait_for_timeout(350)
+        page.fill('#ttmRows input[data-ttday="mon"][data-ttwho="h"]', "12:30")
+        page.click('#ttmScopes [data-ttmscope="week"]')
+        page.wait_for_timeout(150)
         page.click("#ttmSave")
-        page.wait_for_timeout(300)
-        page.click('#scopeFoot [data-ttscope="week"]')
         page.wait_for_timeout(600)
         st3 = tt_state(page)
         check(f"{label}·이 주간만 저장 → 월 첫째 12:30", st3["days"]["mon"]["labels"] == ["12:30", "13:40"],

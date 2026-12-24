@@ -148,8 +148,8 @@ with sync_playwright() as pw:
     keyA = go_week(page, -1)
     check("A주 기준값 비어 있음", sels(page).get("mon") == "" and blocks(page) == [], (sels(page), blocks(page)))
     labels4 = pick(page, "mon", "dol", "week")
-    check("범위 창 버튼 4개(이 주간만/이 주간 및 향후 일정/모든 일정/취소)",
-          labels4 == ["이 주간만", "이 주간 및 향후 일정", "모든 일정", "취소"], labels4)
+    check("범위 창 버튼 5개(기간 지정/이 주간만/이 주간 및 향후 일정/모든 일정/취소)",
+          labels4 == ["기간 지정", "이 주간만", "이 주간 및 향후 일정", "모든 일정", "취소"], labels4)
     check("A주: 월 돌봄교실 → 드롭다운 dol", sels(page).get("mon") == "dol", sels(page))
     bl = blocks(page)
     check("A주: 돌봄교실 블록 1개(12:40~17:00)", len(bl) == 1 and bl[0]["name"] == "돌봄교실" and bl[0]["time"] == "12:40~17:00", bl)
@@ -213,7 +213,7 @@ with sync_playwright() as pw:
     # ================================================================ D. 취소 — 드롭다운 원래 값 복원 · 저장 그대로
     before = page.evaluate("()=>localStorage.getItem('pcal.prefs')")
     labels4 = pick(page, "fri", "fri-art", None)
-    check("취소 전 범위 창 버튼 4개", labels4 == ["이 주간만", "이 주간 및 향후 일정", "모든 일정", "취소"], labels4)
+    check("취소 전 범위 창 버튼 5개", labels4 == ["기간 지정", "이 주간만", "이 주간 및 향후 일정", "모든 일정", "취소"], labels4)
     page.screenshot(path=str(OUT / "03-scope-dialog.png"))
     page.click('#scopeFoot [data-ttscope="cancel"]')
     page.wait_for_timeout(350)
@@ -227,7 +227,7 @@ with sync_playwright() as pw:
     keyE = go_week(page, 3)
     check("E주 기준: 화 맞춤형·수 방송댄스", sels(page).get("tue") == "care" and sels(page).get("wed") == "wed-dance", sels(page))
     labels4 = pick(page, "wed", "", "week")
-    check("삭제 범위 창 버튼 4개", labels4 == ["이 주간만", "이 주간 및 향후 일정", "모든 일정", "취소"], labels4)
+    check("삭제 범위 창 버튼 5개", labels4 == ["기간 지정", "이 주간만", "이 주간 및 향후 일정", "모든 일정", "취소"], labels4)
     check("E주: 이 주간만 삭제 → 수 선택 없음·화는 남음", sels(page).get("wed") == "" and sels(page).get("tue") == "care", sels(page))
     bl = blocks(page)
     check("E주: 블록은 화 맞춤형 1개만", len(bl) == 1 and bl[0]["name"] == "초1,2 맞춤형", bl)

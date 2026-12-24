@@ -458,6 +458,13 @@ input[type=date],input[type=time]{font-family:inherit}
 #mDowWrap .kchip,#kDowWrap .kchip{min-width:38px;justify-content:center}
 .scope-foot{flex-wrap:wrap;justify-content:flex-end;row-gap:6px}
 .scope-foot .btn{flex:0 0 auto}
+/* 범위 창 안 「기간 지정」 날짜 입력 */
+.tts-range{white-space:normal;display:flex;align-items:center;gap:5px;margin-top:10px;flex-wrap:wrap}
+.tts-range .tts-rl{font-size:11.5px;font-weight:700;color:#475569;flex:0 0 auto}
+.tts-range label{flex:1 1 110px;min-width:0;display:flex;align-items:center;gap:4px;border:1px solid #e2e8f0;border-radius:8px;padding:3px 6px;background:#fff}
+.tts-range label span{font-size:10.5px;font-weight:700;color:#64748b;white-space:nowrap}
+.tts-range input{flex:1 1 auto;min-width:0;width:100%;border:0;outline:0;font-size:12.5px;font-weight:600;color:#0f172a;background:transparent}
+.tts-range .tts-tilde{color:#94a3b8;font-size:12px}
 .dtrow input[type=date]{flex:1 1 auto;min-width:0;max-width:180px}
 .dtrow input[type=time]{flex:0 0 112px}
 .ficon svg{width:18px;height:18px;fill:#5f6368;vertical-align:-4px}
@@ -786,15 +793,16 @@ input[type=date],input[type=time]{font-family:inherit}
 }
 
 /* 하교 가로선 시간 설정 창 */
-.ttm-card{max-width:400px;width:100%}
-.ttm-head{display:flex;align-items:center;gap:8px;padding:14px 16px 4px}
+.ttm-card{max-width:420px;width:100%}
+.ttm-head{display:flex;align-items:center;gap:8px;padding:14px 16px 4px;flex:0 0 auto}
 .ttm-head h2{font-size:16px;font-weight:700;margin:0;flex:1 1 auto;color:#0f172a}
+.ttm-body{overflow-y:auto;flex:1 1 auto;min-height:0;padding-bottom:4px}
 .ttm-sub{font-size:11.5px;color:#64748b;margin:0;padding:0 16px 8px}
 .ttm-presets{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 10px}
 .ttm-preset,.ttm-clear{border:1px solid #dbe3ec;background:#f8fafc;border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:600;color:#334155;cursor:pointer}
 .ttm-preset:hover{background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8}
 .ttm-clear{margin-left:auto;color:#b91c1c;border-color:#fecaca;background:#fef2f2}
-.ttm-rows{display:flex;flex-direction:column;gap:6px;padding:0 16px 4px;max-height:46vh;overflow-y:auto}
+.ttm-rows{display:flex;flex-direction:column;gap:6px;padding:0 16px 4px}
 .ttm-row{display:grid;grid-template-columns:26px minmax(0,1fr) minmax(0,1fr);align-items:center;gap:6px}
 .ttm-day{font-size:13px;font-weight:700;color:#0f172a;text-align:center}
 .ttm-f{display:flex;align-items:center;gap:5px;min-width:0;border:1px solid #e2e8f0;border-radius:8px;padding:3px 6px;background:#fff}
@@ -803,8 +811,39 @@ input[type=date],input[type=time]{font-family:inherit}
 .ttm-f.d span{color:#1d4ed8}
 .ttm-f input{flex:1 1 auto;min-width:0;width:100%;border:0;outline:0;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:#0f172a;background:transparent;padding:2px 0}
 .ttm-f:focus-within{border-color:#93c5fd;box-shadow:0 0 0 2px rgba(59,130,246,.15)}
-.ttm-hint{font-size:10.5px;color:#94a3b8;line-height:1.5;margin:8px 0 0;padding:0 16px}
-.ttm-foot{display:flex;justify-content:flex-end;gap:6px;padding:10px 14px 14px}
+.ttm-sec{margin:10px 16px 0;padding-top:9px;border-top:1px solid #eef2f7}
+.ttm-seclabel{font-size:11.5px;font-weight:700;color:#475569;margin:0 0 6px}
+.ttm-scopes{display:flex;flex-wrap:wrap;gap:5px}
+.ttm-scope{border:1px solid #dbe3ec;background:#fff;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:600;color:#334155;cursor:pointer}
+.ttm-scope:hover{background:#f8fafc}
+.ttm-scope.on{background:#e8f0fe;border-color:#93c5fd;color:#1d4ed8}
+.ttm-scope:focus-visible,.ttm-sbtn:focus-visible,.ttm-quick button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.ttm-range{display:flex;align-items:center;gap:6px;margin-top:8px}
+.ttm-range[hidden],.ttm-quick[hidden],.ttm-old[hidden],.ttm-editnote[hidden],.ttm-sec[hidden]{display:none !important}
+.ttm-d{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:5px;border:1px solid #e2e8f0;border-radius:8px;padding:3px 6px;background:#fff}
+.ttm-d span{font-size:10.5px;font-weight:700;color:#64748b;white-space:nowrap;flex:0 0 auto}
+.ttm-d input{flex:1 1 auto;min-width:0;width:100%;border:0;outline:0;font-size:12.5px;font-weight:600;color:#0f172a;background:transparent;padding:2px 0}
+.ttm-d:focus-within{border-color:#93c5fd;box-shadow:0 0 0 2px rgba(59,130,246,.15)}
+.ttm-tilde{color:#94a3b8;font-size:12px;flex:0 0 auto}
+.ttm-quick{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.ttm-quick button{border:1px dashed #cbd5e1;background:#f8fafc;border-radius:999px;padding:4px 9px;font-size:11px;font-weight:600;color:#475569;cursor:pointer}
+.ttm-quick button:hover{background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8}
+.ttm-old{display:flex;align-items:flex-start;gap:6px;margin-top:8px;font-size:11.5px;color:#334155;line-height:1.45;cursor:pointer}
+.ttm-old input{margin-top:1px;accent-color:#2563eb;flex:0 0 auto}
+.ttm-editnote{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:11px;color:#1d4ed8;background:#eff6ff;border-radius:8px;padding:5px 8px}
+.ttm-editnote span{flex:1 1 auto}
+.ttm-editnote button{border:1px solid #bfdbfe;background:#fff;border-radius:999px;padding:3px 8px;font-size:10.5px;font-weight:600;color:#1d4ed8;cursor:pointer}
+.ttm-saved{display:flex;flex-direction:column;gap:5px}
+.ttm-srow{display:flex;align-items:center;gap:5px;border:1px solid #e8edf3;border-radius:8px;padding:6px 8px;background:#fbfcfe}
+.ttm-srow.editing{border-color:#93c5fd;background:#eff6ff}
+.ttm-stxt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.ttm-stxt b{font-size:12px;color:#0f172a;font-weight:700}
+.ttm-stxt span{font-size:10.5px;color:#64748b;line-height:1.35;word-break:break-word}
+.ttm-sbtn{flex:0 0 auto;border:1px solid #dbe3ec;background:#fff;border-radius:999px;padding:4px 9px;font-size:11px;font-weight:600;color:#334155;cursor:pointer}
+.ttm-sbtn.danger{color:#b91c1c;border-color:#fecaca;background:#fef2f2}
+.ttm-empty{font-size:11px;color:#94a3b8;margin:0}
+.ttm-hint{font-size:10.5px;color:#94a3b8;line-height:1.5;margin:8px 16px 0}
+.ttm-foot{display:flex;justify-content:flex-end;gap:6px;padding:10px 14px 14px;flex:0 0 auto}
 
 /* 육아: 편집 창 */
 .kpickrow{display:flex;gap:6px;flex-wrap:wrap}
@@ -1685,14 +1724,42 @@ body.tab-kids .sidebar{display:none}
       <h2 id="ttmTitle">하교 가로선 시간 설정</h2>
       <button type="button" class="icon-btn" id="ttmClose" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
     </div>
-    <p class="ttm-sub" id="ttmWeek"></p>
-    <div class="ttm-presets">
-      <button type="button" class="ttm-preset" id="ttmPreset1" data-ttpreset="1">1학기 기본값</button>
-      <button type="button" class="ttm-preset" id="ttmPreset2" data-ttpreset="2">2학기 기본값</button>
-      <button type="button" class="ttm-clear" id="ttmClear">비우기</button>
+    <div class="ttm-body">
+      <p class="ttm-sub" id="ttmWeek"></p>
+      <div class="ttm-presets">
+        <button type="button" class="ttm-preset" id="ttmPreset1" data-ttpreset="1">1학기 기본값</button>
+        <button type="button" class="ttm-preset" id="ttmPreset2" data-ttpreset="2">2학기 기본값</button>
+        <button type="button" class="ttm-clear" id="ttmClear">비우기</button>
+      </div>
+      <div class="ttm-rows" id="ttmRows"></div>
+
+      <div class="ttm-sec">
+        <div class="ttm-seclabel">적용 기간</div>
+        <div class="ttm-scopes" id="ttmScopes" role="group" aria-label="적용 범위">
+          <button type="button" class="ttm-scope on" data-ttmscope="range" aria-pressed="true">기간 지정</button>
+          <button type="button" class="ttm-scope" data-ttmscope="week" aria-pressed="false">이 주간만</button>
+          <button type="button" class="ttm-scope" data-ttmscope="future" aria-pressed="false">이 주간 및 향후</button>
+          <button type="button" class="ttm-scope" data-ttmscope="all" aria-pressed="false">모든 주</button>
+        </div>
+        <div class="ttm-range" id="ttmRange">
+          <label class="ttm-d"><span>시작</span><input type="date" id="ttmStart" aria-label="적용 시작일"></label>
+          <span class="ttm-tilde">~</span>
+          <label class="ttm-d"><span>종료</span><input type="date" id="ttmEnd" aria-label="적용 종료일"></label>
+        </div>
+        <div class="ttm-quick" id="ttmQuick">
+          <button type="button" data-ttmrange="2027-03-01:2027-07-23">2027 1학기 기간 (3/1~7/23)</button>
+          <button type="button" data-ttmrange="2027-08-23:2027-12-31">2학기 기간 (8/23~12/31)</button>
+        </div>
+        <label class="ttm-old" id="ttmOldWrap"><input type="checkbox" id="ttmClearOld" checked><span>기간 밖 기존 기본값(모든 날짜) 비우기 — 켜 두면 그 기간에만 그려져요</span></label>
+        <div class="ttm-editnote" id="ttmEditNote" hidden><span>저장된 기간을 수정 중 — 저장하면 이 기간이 바뀌어요</span><button type="button" data-tteditcancel="1">그만두기</button></div>
+      </div>
+
+      <div class="ttm-sec" id="ttmSavedWrap">
+        <div class="ttm-seclabel">저장된 기간</div>
+        <div class="ttm-saved" id="ttmSavedList"></div>
+      </div>
+      <p class="ttm-hint" id="ttmHint">비운 요일은 가로선을 숨겨요.</p>
     </div>
-    <div class="ttm-rows" id="ttmRows"></div>
-    <p class="ttm-hint">비운 요일은 가로선을 숨겨요. 저장하면 이 주간만 · 이 주간 및 향후 · 모든 주간 중에서 적용 범위를 고릅니다.</p>
     <div class="ttm-foot">
       <button type="button" class="btn text" id="ttmCancel">취소</button>
       <button type="button" class="btn primary" id="ttmSave">저장</button>
@@ -1779,7 +1846,7 @@ body.tab-kids .sidebar{display:none}
 
 <script>
 /* =====================================================================
-   내 캘린더 — 단일 파일 앱 (v2.3.3)
+   내 캘린더 — 단일 파일 앱 (v2.3.4)
    개인 캘린더 + 육아 홈·시간표(아이 일정·준비물·학원 시간표)를 한 앱에 담았습니다.
    아래쪽 탭으로 👶 육아 홈 · 🗓️ 시간표 · 📅 개인 캘린더를 오갑니다.
    저장: Firebase Firestore(실시간, Google 로그인 단독 잠금) / 비공개 구글 시트(App) / 이 브라우저.
@@ -4580,7 +4647,7 @@ function openSettings(){
   $('#setWeekStart').value=String(PREFS.weekStart);
   $('#setAppTitle').value=PREFS.appTitle||'내 캘린더';
   const nCnt=noticeAll().length, evCnt=state.events.length-nCnt;
-  $('#setVersion').textContent='내 캘린더 v2.3.3 · 일정 '+evCnt+'개'+(nCnt?' · 공지 '+nCnt+'개':'')+' · 캘린더 '+state.cals.length+'개 · 육아 일정 '+kidData.events.length+'개'+(fbMode()?' · Firebase 실시간 동기화':'');
+  $('#setVersion').textContent='내 캘린더 v2.3.4 · 일정 '+evCnt+'개'+(nCnt?' · 공지 '+nCnt+'개':'')+' · 캘린더 '+state.cals.length+'개 · 육아 일정 '+kidData.events.length+'개'+(fbMode()?' · Firebase 실시간 동기화':'');
   fbFillConfig();
   renderKidsSettings();
   setMsg(''); setSyncInfo();
@@ -5583,8 +5650,47 @@ function ttNormAft(o){
   return out;
 }
 function ttAftEmpty(o){ return !o || TT_DAYS.every(function(x){ return !o[x[0]]; }); }
+/* 기간 지정 규칙(날짜 단위) — ranges: [{ id, start:'YYYY-MM-DD', end:'YYYY-MM-DD', data, createdAt }] (양끝 포함)
+   특정 날짜의 유효 값: ① 그 주의 overrides[월요일] ② start<=날짜<=end 인 ranges 중 최신 createdAt ③ fromWeeks(<=그 주) ④ base */
+const TTM_TERM_RANGE={'1':['2027-03-01','2027-07-23'],'2':['2027-08-23','2027-12-31']};
+function ttNormDate(v){ const s=String(v==null?'':v).slice(0,10); return /^\d{4}-\d{2}-\d{2}$/.test(s)?s:''; }
+function ttNormRanges(list, normData){
+  const out=[]; const seen={};
+  if(!Array.isArray(list)) return out;
+  list.forEach(function(r){
+    if(!r||typeof r!=='object') return;
+    let start=ttNormDate(r.start), end=ttNormDate(r.end);
+    if(!start||!end) return;
+    if(start>end){ const t=start; start=end; end=t; }
+    let id=String(r.id||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40);
+    if(!id) id='r'+uid();
+    if(seen[id]) return;
+    seen[id]=1;
+    out.push({id:id, start:start, end:end, data:normData(r.data), createdAt:String(r.createdAt||'')});
+  });
+  out.sort(function(a,b){ return a.createdAt<b.createdAt?-1:a.createdAt>b.createdAt?1:0; });
+  return out;
+}
+function ttRangeForDate(ranges, ymd){
+  if(!Array.isArray(ranges)||!ymd) return null;
+  let pick=null;
+  for(let i=0;i<ranges.length;i++){
+    const r=ranges[i];
+    if(!r||!r.start||!r.end) continue;
+    if(r.start<=ymd && ymd<=r.end){
+      if(!pick || String(r.createdAt||'')>=String(pick.createdAt||'')) pick=r;
+    }
+  }
+  return pick;
+}
+/* 그 주(월요일 키)의 7일 [weekKey..weekKey+6]이 기간 [start..end]과 겹치는지 */
+function ttWeekTouches(weekKey, start, end){
+  const we=kAdd(weekKey,6);
+  return !(we<start || weekKey>end);
+}
+function ttRangeLabel(r){ return String(r.start)+' ~ '+String(r.end); }
 function ttNormAftRules(r){
-  const out={base:null, fromWeeks:[], overrides:{}};
+  const out={base:null, fromWeeks:[], overrides:{}, ranges:[]};
   if(!r||typeof r!=='object') return out;
   if(r.base&&typeof r.base==='object'&&!r.base.deleted) out.base=ttNormAft(r.base);
   if(Array.isArray(r.fromWeeks)){
@@ -5607,6 +5713,7 @@ function ttNormAftRules(r){
       out.overrides[kk]=v.deleted?{deleted:true}:{days:ttNormAft(v.days)};
     });
   }
+  out.ranges=ttNormRanges(r.ranges, ttNormAft);
   return out;
 }
 /* 처음 한 번이면 예전 전역 ttAft 값을 base로 옮겨(하위 호환) 규칙을 세웁니다. */
@@ -5620,15 +5727,27 @@ function ttAftRulesInit(){
   }
   return PREFS.ttAftRules;
 }
-/* 그 주(월요일 키)의 방과후·돌봄 선택 — 예외 → 이 주간 및 향후 → 기본 */
-function ttAftRulesForWeek(weekKey){
+/* 그 날짜(ymd)의 방과후·돌봄 선택 — 예외(그 주) → 기간(ranges, 최신) → 이 주간 및 향후 → 기본 */
+function ttAftForDate(ymd, weekKey){
   const R=ttAftRulesInit();
-  const ov=R.overrides[weekKey];
+  const wk=weekKey||kWeekStart(ymd);
+  const ov=R.overrides[wk];
   if(ov) return ov.deleted?ttEmptyAft():ttNormAft(ov.days);
+  const rg=ttRangeForDate(R.ranges, ymd);
+  if(rg) return ttNormAft(rg.data);
   let pick=null;
-  for(let i=0;i<R.fromWeeks.length;i++){ if(R.fromWeeks[i].from<=weekKey) pick=R.fromWeeks[i]; }
+  for(let i=0;i<R.fromWeeks.length;i++){ if(R.fromWeeks[i].from<=wk) pick=R.fromWeeks[i]; }
   if(pick) return pick.deleted?ttEmptyAft():ttNormAft(pick.days);
   return R.base?ttNormAft(R.base):ttEmptyAft();
+}
+/* 그 주(월요일 키) 월~금 각 날짜의 유효 선택 */
+function ttAftRulesForWeek(weekKey){
+  const out={};
+  TT_DAYS.forEach(function(x,i){
+    const d=ttAftForDate(kAdd(weekKey,i), weekKey);
+    out[x[0]]=d[x[0]]||'';
+  });
+  return ttNormAft(out);
 }
 function ttSaveAftRules(){
   PREFS.ttAftRulesUpdatedAt=new Date().toISOString();
@@ -5637,20 +5756,37 @@ function ttSaveAftRules(){
   PREFS.ttAft=ttNormAft(PREFS.ttAftRules&&PREFS.ttAftRules.base);
   persistLocal(); fbSaveUiCfg();
 }
-/* 적용 범위: week(이 주간만) · future(이 주간 및 향후) · all(모든 일정) */
-function ttApplyAftScope(scope, weekKey, days){
+/* 적용 범위: range(기간 지정 start~end) · week(이 주간만) · future(이 주간 및 향후) · all(모든 주) */
+function ttTrimRangesFrom(R, weekKey){
+  R.ranges=R.ranges.map(function(r){
+    if(r.end<weekKey) return r;
+    if(r.start>=weekKey) return null;
+    return Object.assign({},r,{end:kAdd(weekKey,-1)});
+  }).filter(function(r){ return !!r && r.start<=r.end; });
+}
+function ttApplyAftScope(scope, weekKey, days, opts){
   const R=ttNormAftRules(PREFS.ttAftRules);
   const d=ttNormAft(days);
   const del=ttAftEmpty(d);
-  if(scope==='week'){
+  if(scope==='range'){
+    const o=opts||{};
+    const start=ttNormDate(o.start), end=ttNormDate(o.end);
+    if(!start||!end||start>end) return false;
+    if(o.clearOld){ R.base=null; R.fromWeeks=[]; R.overrides={}; }
+    const id=o.id?String(o.id):('r'+uid());
+    R.ranges=R.ranges.filter(function(r){ return r.id!==id; });
+    R.ranges.push({id:id, start:start, end:end, data:d, createdAt:new Date().toISOString()});
+    Object.keys(R.overrides).forEach(function(k){ if(ttWeekTouches(k,start,end)) delete R.overrides[k]; });
+  } else if(scope==='week'){
     R.overrides[weekKey]=del?{deleted:true}:{days:d};
   } else if(scope==='future'){
     R.fromWeeks=R.fromWeeks.filter(function(f){ return f.from<weekKey; });
     R.fromWeeks.push(del?{from:weekKey,deleted:true}:{from:weekKey,days:d});
     Object.keys(R.overrides).forEach(function(k){ if(k>=weekKey) delete R.overrides[k]; });
+    ttTrimRangesFrom(R, weekKey);
   } else if(scope==='all'){
     R.base=del?null:d;
-    R.fromWeeks=[]; R.overrides={};
+    R.fromWeeks=[]; R.overrides={}; R.ranges=[];
   } else return false;
   PREFS.ttAftRules=R;
   ttSaveAftRules();
@@ -5681,12 +5817,15 @@ function ttAftSelectChanged(sel){
     title:del?'방과후·돌봄 지우기':'방과후·돌봄 저장',
     body:label+': 「'+(prev?ttAftChoiceLabel(day,prev):'선택 안 함')+'」 → 「'+ttAftChoiceLabel(day,next)+'」\n어디에 적용할까요?'
   }).then(function(scope){
-    if(!scope){ sel.value=prev; return; }          // 취소 — 드롭다운 표시도 원래 값으로
-    if(!ttApplyAftScope(scope, wk, days)){ sel.value=prev; return; }
+    const sc=(scope&&typeof scope==='object')?scope.scope:scope;
+    if(!sc){ sel.value=prev; return; }          // 취소 — 드롭다운 표시도 원래 값으로
+    const opts=(sc==='range')?{start:scope.start, end:scope.end}:null;
+    if(!ttApplyAftScope(sc, wk, days, opts)){ sel.value=prev; return; }
     if(state.tab==='kidWeek') renderKidWeek();
     let msg;
-    if(scope==='week') msg=del?'이 주간의 방과후만 지웠어요':'이 주간에만 적용했어요';
-    else if(scope==='future') msg=del?'이번 주부터 이후 모든 주의 방과후를 지웠어요':'이번 주부터 이후 모든 주에 적용했어요';
+    if(sc==='range') msg=(del?'기간의 방과후를 지웠어요: ':'기간에 적용했어요: ')+scope.start+' ~ '+scope.end;
+    else if(sc==='week') msg=del?'이 주간의 방과후만 지웠어요':'이 주간에만 적용했어요';
+    else if(sc==='future') msg=del?'이번 주부터 이후 모든 주의 방과후를 지웠어요':'이번 주부터 이후 모든 주에 적용했어요';
     else msg=del?'모든 주간의 방과후를 지웠어요':'모든 주간에 적용했어요';
     toast(msg);
   });
@@ -5712,7 +5851,7 @@ function ttAftSeg(dayKey, sel, weekDays){
     tip:a.name+' ('+a.start+'~'+a.end+') · '+a.grades+' '+a.part+' · 수강료 '+a.fee+' · 재료 '+a.mat+' · '+a.room};
 }
 function ttNormRules(r){
-  const out={base:null, fromWeeks:[], overrides:{}};
+  const out={base:null, fromWeeks:[], overrides:{}, ranges:[]};
   if(!r||typeof r!=='object') return out;
   if(r.base&&typeof r.base==='object'&&!r.base.deleted) out.base=ttNormDays(r.base);
   if(Array.isArray(r.fromWeeks)){
@@ -5735,6 +5874,7 @@ function ttNormRules(r){
       out.overrides[kk]=v.deleted?{deleted:true}:{days:ttNormDays(v.days)};
     });
   }
+  out.ranges=ttNormRanges(r.ranges, ttNormDays);
   return out;
 }
 /* 처음 한 번 비어 있으면 1학기 시정표를 기본 규칙(base)으로 세웁니다. */
@@ -5747,35 +5887,57 @@ function ttRulesInit(){
   }
   return PREFS.ttRules;
 }
-/* 그 주(월요일 키)에 보여 줄 시각 — 예외 → 이 주간 및 향후 → 기본 */
-function ttRulesForWeek(weekKey){
+/* 그 날짜(ymd)의 하교 시각 — 예외(그 주) → 기간(ranges, 최신) → 이 주간 및 향후 → 기본 */
+function ttRulesForDate(ymd, weekKey){
   const R=ttRulesInit();
-  const ov=R.overrides[weekKey];
+  const wk=weekKey||kWeekStart(ymd);
+  const ov=R.overrides[wk];
   if(ov) return ov.deleted?ttEmptyDays():ttNormDays(ov.days);
+  const rg=ttRangeForDate(R.ranges, ymd);
+  if(rg) return ttNormDays(rg.data);
   let pick=null;
-  for(let i=0;i<R.fromWeeks.length;i++){ if(R.fromWeeks[i].from<=weekKey) pick=R.fromWeeks[i]; }
+  for(let i=0;i<R.fromWeeks.length;i++){ if(R.fromWeeks[i].from<=wk) pick=R.fromWeeks[i]; }
   if(pick) return pick.deleted?ttEmptyDays():ttNormDays(pick.days);
   return R.base?ttNormDays(R.base):ttEmptyDays();
+}
+/* 그 주(월요일 키) 월~금 각 날짜의 유효 시각 — 기간 경계가 주 중간에 걸쳐도 날짜별로 정확히 고릅니다 */
+function ttRulesForWeek(weekKey){
+  const out={};
+  TT_DAYS.forEach(function(x,i){
+    const d=ttRulesForDate(kAdd(weekKey,i), weekKey);
+    out[x[0]]=d[x[0]]||{h:'',d:''};
+  });
+  return ttNormDays(out);
 }
 function ttSaveRules(){
   PREFS.ttRulesUpdatedAt=new Date().toISOString();
   PREFS.ttUpdatedAt=PREFS.ttRulesUpdatedAt;
   persistLocal(); fbSaveUiCfg();
 }
-/* 적용 범위: week(이 주간만) · future(이 주간 및 향후) · all(모든 일정) */
-function ttApplyScope(scope, action, weekKey, days){
+/* 적용 범위: range(기간 지정 start~end) · week(이 주간만) · future(이 주간 및 향후) · all(모든 주) */
+function ttApplyScope(scope, action, weekKey, days, opts){
   const R=ttNormRules(PREFS.ttRules);
   const d=ttNormDays(days);
   const del=(action==='delete')||ttDaysEmpty(d);
-  if(scope==='week'){
+  if(scope==='range'){
+    const o=opts||{};
+    const start=ttNormDate(o.start), end=ttNormDate(o.end);
+    if(!start||!end||start>end) return false;
+    if(o.clearOld){ R.base=null; R.fromWeeks=[]; R.overrides={}; }
+    const id=o.id?String(o.id):('r'+uid());
+    R.ranges=R.ranges.filter(function(r){ return r.id!==id; });
+    R.ranges.push({id:id, start:start, end:end, data:d, createdAt:new Date().toISOString()});
+    Object.keys(R.overrides).forEach(function(k){ if(ttWeekTouches(k,start,end)) delete R.overrides[k]; });
+  } else if(scope==='week'){
     R.overrides[weekKey]=del?{deleted:true}:{days:d};
   } else if(scope==='future'){
     R.fromWeeks=R.fromWeeks.filter(function(f){ return f.from<weekKey; });
     R.fromWeeks.push(del?{from:weekKey,deleted:true}:{from:weekKey,days:d});
     Object.keys(R.overrides).forEach(function(k){ if(k>=weekKey) delete R.overrides[k]; });
+    ttTrimRangesFrom(R, weekKey);
   } else if(scope==='all'){
     R.base=del?null:d;
-    R.fromWeeks=[]; R.overrides={};
+    R.fromWeeks=[]; R.overrides={}; R.ranges=[];
   } else return false;
   PREFS.ttRules=R;
   ttSaveRules();
@@ -5874,10 +6036,96 @@ function ttFillForm(days){
     const v=d[inp.dataset.ttday]; inp.value=(v&&v[inp.dataset.ttwho])||'';
   });
 }
+let ttModalScope='range', ttModalEditRangeId='';
+/* 저장된 기간 한 줄 설명 — 예: 월 12:40/13:40 · 화 13:40/14:30 … */
+function ttRangeSummaryRules(data){
+  const d=ttNormDays(data);
+  const parts=[];
+  TT_DAYS.forEach(function(x){
+    const v=d[x[0]]||{};
+    if(v.h||v.d) parts.push(x[1]+' '+(v.h||'–')+'/'+(v.d||'–'));
+  });
+  return parts.length?parts.join(' · '):'비움 (선 없음)';
+}
+function ttModalSetScope(scope){
+  ttModalScope=(scope==='week'||scope==='future'||scope==='all')?scope:'range';
+  $$('#ttmScopes [data-ttmscope]').forEach(function(b){
+    const on=b.dataset.ttmscope===ttModalScope;
+    b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false');
+  });
+  const isRange=ttModalScope==='range';
+  const rng=$('#ttmRange'); if(rng) rng.hidden=!isRange;
+  const qk=$('#ttmQuick'); if(qk) qk.hidden=!isRange;
+  const R=ttRulesInit();
+  const hasOld=!!(R.base||R.fromWeeks.length||Object.keys(R.overrides).length);
+  const old=$('#ttmOldWrap'); if(old) old.hidden=!(isRange&&hasOld);
+  const hint=$('#ttmHint');
+  if(hint) hint.textContent=isRange?'기간을 정하면 그 날짜에만 가로선이 그려져요. 비운 요일은 가로선을 숨겨요.'
+    :ttModalScope==='week'?'보고 있는 이 주간에만 적용해요.'
+    :ttModalScope==='future'?'보고 있는 주부터 이후 모든 주에 적용해요.'
+    :'모든 날짜에 적용해요 (기간 목록·예외는 비워져요).';
+  const note=$('#ttmEditNote'); if(note) note.hidden=!ttModalEditRangeId;
+  const sv=$('#ttmSave'); if(sv) sv.textContent=ttModalEditRangeId?'기간 수정':'저장';
+}
+function ttRenderSavedRanges(){
+  const R=ttRulesInit();
+  const box=$('#ttmSavedList'); if(!box) return;
+  let h='';
+  if(R.base){
+    h+='<div class="ttm-srow ttm-sbase" data-ttsaved="base">'
+      +'<div class="ttm-stxt"><b>전체 기본값 (모든 날짜)</b><span>'+esc(ttRangeSummaryRules(R.base))+'</span></div>'
+      +'<button type="button" class="ttm-sbtn danger" data-ttclearold="1">비우기</button></div>';
+  }
+  if(R.fromWeeks.length){
+    h+='<div class="ttm-srow ttm-sbase" data-ttsaved="future">'
+      +'<div class="ttm-stxt"><b>이 주간 및 향후 규칙 '+R.fromWeeks.length+'개</b><span>'
+      +esc(R.fromWeeks.map(function(f){ return f.from+(f.deleted?' 지움':''); }).join(', '))+'</span></div>'
+      +'<button type="button" class="ttm-sbtn danger" data-ttclearfuture="1">비우기</button></div>';
+  }
+  const ovk=Object.keys(R.overrides);
+  if(ovk.length){
+    h+='<div class="ttm-srow ttm-sbase" data-ttsaved="ov">'
+      +'<div class="ttm-stxt"><b>이 주간만 예외 '+ovk.length+'개</b><span>'
+      +esc(ovk.slice().sort().map(function(k){ return kLabel(k)+' 주'; }).join(', '))+'</span></div>'
+      +'<button type="button" class="ttm-sbtn danger" data-ttclearov="1">비우기</button></div>';
+  }
+  const list=R.ranges.slice().sort(function(a,b){ return a.start<b.start?-1:a.start>b.start?1:0; });
+  if(!list.length) h+='<p class="ttm-empty">저장된 기간이 없어요</p>';
+  list.forEach(function(r){
+    h+='<div class="ttm-srow'+(ttModalEditRangeId===r.id?' editing':'')+'" data-ttrid="'+esc(r.id)+'">'
+      +'<div class="ttm-stxt"><b>'+esc(ttRangeLabel(r))+'</b><span>'+esc(ttRangeSummaryRules(r.data))+'</span></div>'
+      +'<button type="button" class="ttm-sbtn" data-ttedit="'+esc(r.id)+'">수정</button>'
+      +'<button type="button" class="ttm-sbtn danger" data-ttdel="'+esc(r.id)+'">삭제</button></div>';
+  });
+  box.innerHTML=h;
+}
+function ttRefreshAfterRuleChange(){
+  if(state.tab==='kidWeek') renderKidWeek();
+  renderTtCompare();
+}
+/* 기존 통짜 기본값(base)·향후 규칙·주간 예외를 기간을 남긴 채 비웁니다 */
+function ttClearLegacyRules(kind){
+  const R=ttNormRules(PREFS.ttRules);
+  if(kind==='base') R.base=null;
+  else if(kind==='future') R.fromWeeks=[];
+  else if(kind==='ov') R.overrides={};
+  PREFS.ttRules=R;
+  ttSaveRules();
+  ttRenderSavedRanges();
+  ttModalSetScope(ttModalScope);
+  ttRefreshAfterRuleChange();
+  toast(kind==='base'?'전체 기본값을 비웠어요 — 이제 정한 기간에만 그려져요':kind==='future'?'향후 규칙을 비웠어요':'주간 예외를 비웠어요');
+}
+function ttRangeById(id){
+  const R=ttRulesInit();
+  for(let i=0;i<R.ranges.length;i++) if(R.ranges[i].id===id) return R.ranges[i];
+  return null;
+}
 function ttOpenSettings(){
   if(!kidWeekStart) kidWeekStart=kWeekStart(kToday());
   const wk=kidWeekStart;
   const days=ttRulesForWeek(wk);
+  ttModalEditRangeId='';
   $('#ttModal').dataset.week=wk;
   $('#ttmWeek').textContent='보고 있는 주 · '+ttWeekRange(wk);
   let h='';
@@ -5889,15 +6137,30 @@ function ttOpenSettings(){
       +'</div>';
   });
   $('#ttmRows').innerHTML=h;
+  const st=$('#ttmStart'), en=$('#ttmEnd');
+  if(st) st.value=wk; if(en) en.value=kAdd(wk,4);
+  const co=$('#ttmClearOld'); if(co) co.checked=true;
+  ttModalSetScope('range');
+  ttRenderSavedRanges();
+  const body=$('#ttModal .ttm-body'); if(body) body.scrollTop=0;
   show($('#ttModal'));
 }
-function ttCloseSettings(){ hide($('#ttModal')); }
-/* 반복 일정의 범위 선택과 같은 창(#scope)을 빌려 씁니다 — 버튼 이름만 주간 단위 */
+function ttCloseSettings(){ hide($('#ttModal')); ttModalEditRangeId=''; }
+/* 반복 일정의 범위 선택과 같은 창(#scope)을 빌려 씁니다 — 버튼 이름만 주간·기간 단위 */
 function ttScopeDialog(o){
   return new Promise(function(resolve){
+    const wk=kidWeekStart||kWeekStart(kToday());
+    const defStart=ttNormDate(o.start)||wk, defEnd=ttNormDate(o.end)||kAdd(wk,4);
     $('#scopeTitle').textContent=o.title||'하교 가로선';
-    $('#scopeBody').textContent=o.body||'';
-    $('#scopeFoot').innerHTML='<button type="button" class="btn" data-ttscope="week">이 주간만</button>'
+    $('#scopeBody').innerHTML=esc(o.body||'')
+      +'<div class="tts-range" id="ttsRange">'
+      +'<span class="tts-rl">기간 지정</span>'
+      +'<label><span>시작</span><input type="date" id="ttsStart" value="'+esc(defStart)+'" aria-label="기간 시작일"></label>'
+      +'<span class="tts-tilde">~</span>'
+      +'<label><span>종료</span><input type="date" id="ttsEnd" value="'+esc(defEnd)+'" aria-label="기간 종료일"></label>'
+      +'</div>';
+    $('#scopeFoot').innerHTML='<button type="button" class="btn" data-ttscope="range">기간 지정</button>'
+      +'<button type="button" class="btn" data-ttscope="week">이 주간만</button>'
       +'<button type="button" class="btn" data-ttscope="future">이 주간 및 향후 일정</button>'
       +'<button type="button" class="btn" data-ttscope="all">모든 일정</button>'
       +'<span class="spacer"></span><button type="button" class="btn text" data-ttscope="cancel">취소</button>';
@@ -5910,7 +6173,16 @@ function ttScopeDialog(o){
     };
     $('#scopeFoot').onclick=function(e){
       const b=e.target.closest('[data-ttscope]'); if(!b) return;
-      done(b.dataset.ttscope==='cancel'?null:b.dataset.ttscope);
+      const sc=b.dataset.ttscope;
+      if(sc==='cancel'){ done(null); return; }
+      if(sc==='range'){
+        const s=ttNormDate($('#ttsStart')&&$('#ttsStart').value), en=ttNormDate($('#ttsEnd')&&$('#ttsEnd').value);
+        if(!s||!en){ toast('시작일과 종료일을 골라 주세요'); return; }
+        if(s>en){ toast('시작일이 종료일보다 늦어요'); return; }
+        done({scope:'range', start:s, end:en});
+        return;
+      }
+      done(sc);
     };
     window.__scopeDone=done;
   });
@@ -5919,22 +6191,27 @@ function ttSaveSettings(){
   const wk=kidWeekStart||kWeekStart(kToday());
   const days=ttReadForm();
   const del=ttDaysEmpty(days);
-  const label=ttWeekRange(wk);
-  ttScopeDialog({
-    title:del?'하교 가로선 지우기':'하교 가로선 저장',
-    body:'「'+label+'」 '+(del?'이 주의 가로선을 어디에서 지울까요?':'하교 시각을 어디에 적용할까요?')
-  }).then(function(scope){
-    if(!scope) return;                       // 취소 — 아무것도 바꾸지 않음
-    if(!ttApplyScope(scope, del?'delete':'update', wk, days)) return;
-    hide($('#ttModal'));
-    if(state.tab==='kidWeek') renderKidWeek();
-    renderTtCompare();
-    let msg;
-    if(scope==='week') msg=del?'이 주간의 가로선만 지웠어요':'이 주간에만 적용했어요';
-    else if(scope==='future') msg=del?'이번 주부터 이후 모든 주의 가로선을 지웠어요':'이번 주부터 이후 모든 주에 적용했어요';
-    else msg=del?'모든 주간의 가로선을 지웠어요':'모든 주간에 적용했어요';
-    toast(msg);
-  });
+  const scope=ttModalScope||'range';
+  const opts={};
+  if(scope==='range'){
+    const s=ttNormDate($('#ttmStart').value), e=ttNormDate($('#ttmEnd').value);
+    if(!s||!e){ toast('시작일과 종료일을 골라 주세요'); return; }
+    if(s>e){ toast('시작일이 종료일보다 늦어요'); return; }
+    opts.start=s; opts.end=e;
+    if(ttModalEditRangeId) opts.id=ttModalEditRangeId;
+    opts.clearOld=!!($('#ttmClearOld')&&$('#ttmClearOld').checked&&$('#ttmOldWrap')&&!$('#ttmOldWrap').hidden);
+  }
+  if(!ttApplyScope(scope, del?'delete':'update', wk, days, opts)) return;
+  const edited=!!ttModalEditRangeId;
+  ttModalEditRangeId='';
+  hide($('#ttModal'));
+  ttRefreshAfterRuleChange();
+  let msg;
+  if(scope==='range') msg=(edited?'기간을 수정했어요: ':del?'기간을 비웠어요: ':'기간에 적용했어요: ')+opts.start+' ~ '+opts.end;
+  else if(scope==='week') msg=del?'이 주간의 가로선만 지웠어요':'이 주간에만 적용했어요';
+  else if(scope==='future') msg=del?'이번 주부터 이후 모든 주의 가로선을 지웠어요':'이번 주부터 이후 모든 주에 적용했어요';
+  else msg=del?'모든 주간의 가로선을 지웠어요':'모든 주간에 적용했어요';
+  toast(msg);
 }
 
 /* ------------------------------------------------------------ 육아: 일정 편집 */
@@ -6428,10 +6705,54 @@ function bindKids(){
   $('#ttmClear').addEventListener('click',function(){ ttFillForm(ttEmptyDays()); });
   $('#ttModal').addEventListener('click',function(e){
     const pb=e.target.closest('[data-ttpreset]');
-    if(!pb) return;
-    const t=pb.dataset.ttpreset==='2'?'2':'1';
-    ttFillForm(ttPresetDays(t));
-    toast(t+'학기 기본값을 채웠어요 — 저장을 누르면 적용 범위를 물어봐요');
+    if(pb){
+      const t=pb.dataset.ttpreset==='2'?'2':'1';
+      ttFillForm(ttPresetDays(t));
+      const rg=TTM_TERM_RANGE[t];
+      if(rg){ const st=$('#ttmStart'), en=$('#ttmEnd'); if(st) st.value=rg[0]; if(en) en.value=rg[1]; }
+      ttModalSetScope('range');
+      toast(t+'학기 기본값을 채웠어요 — 기간을 확인하고 저장을 눌러 주세요');
+      return;
+    }
+    const sb=e.target.closest('[data-ttmscope]');
+    if(sb){ ttModalSetScope(sb.dataset.ttmscope); return; }
+    const qb=e.target.closest('[data-ttmrange]');
+    if(qb){
+      const p=String(qb.dataset.ttmrange||'').split(':');
+      if(p.length===2){ const st=$('#ttmStart'), en=$('#ttmEnd'); if(st) st.value=p[0]; if(en) en.value=p[1]; ttModalSetScope('range'); }
+      return;
+    }
+    const eb=e.target.closest('[data-ttedit]');
+    if(eb){
+      const r=ttRangeById(eb.dataset.ttedit); if(!r) return;
+      ttModalEditRangeId=r.id;
+      ttFillForm(r.data);
+      const st=$('#ttmStart'), en=$('#ttmEnd'); if(st) st.value=r.start; if(en) en.value=r.end;
+      ttModalSetScope('range');
+      ttRenderSavedRanges();
+      const body=$('#ttModal .ttm-body'); if(body) body.scrollTop=0;
+      toast('기간 '+ttRangeLabel(r)+' 수정 중 — 고치고 저장을 눌러 주세요');
+      return;
+    }
+    if(e.target.closest('[data-tteditcancel]')){ ttModalEditRangeId=''; ttModalSetScope(ttModalScope); ttRenderSavedRanges(); return; }
+    const db=e.target.closest('[data-ttdel]');
+    if(db){
+      const R=ttNormRules(PREFS.ttRules);
+      const before=R.ranges.length;
+      R.ranges=R.ranges.filter(function(r){ return r.id!==db.dataset.ttdel; });
+      if(R.ranges.length===before) return;
+      if(ttModalEditRangeId===db.dataset.ttdel) ttModalEditRangeId='';
+      PREFS.ttRules=R;
+      ttSaveRules();
+      ttRenderSavedRanges();
+      ttModalSetScope(ttModalScope);
+      ttRefreshAfterRuleChange();
+      toast('기간을 삭제했어요');
+      return;
+    }
+    if(e.target.closest('[data-ttclearold]')){ ttClearLegacyRules('base'); return; }
+    if(e.target.closest('[data-ttclearfuture]')){ ttClearLegacyRules('future'); return; }
+    if(e.target.closest('[data-ttclearov]')){ ttClearLegacyRules('ov'); return; }
   });
   $('#kClose').addEventListener('click',kCloseModal);
   $('#kCancel').addEventListener('click',kCloseModal);

@@ -8,7 +8,8 @@
 
   A. 390×780 · 390×844 · 412×860 · 412×915
      - 문서(scrollHeight-innerHeight) 0 · .kw-scroll 넘침 0
-     - 1시간 칸 높이 40~46px · 시간축·16:00/17:00 블록이 잘리지 않음
+     - 1시간 칸 높이 40~96px — 남는 높이를 그대로 배분해 화면 꽉 채움(v2.3.3)
+     - 시간표 아래 남는 높이 ≤ 16px (탭 바 바로 위까지) · 시간축·16:00/17:00 블록이 잘리지 않음
      - 상단 줄 압축(상단바·공지·필터·하교 가로선·날짜 줄) · 08:00~12:00 버튼이 날짜 줄에 합쳐짐(별도 줄 없음)
      - 가로 넘침 0 · 콘솔 오류 0
   B. 08:00~12:00 펼치기 → 08:00 눈금·오전 일정 블록이 보이고 펼침 상태는 정상 스크롤(넘치면 스크롤로 끝까지)
@@ -160,7 +161,9 @@ def run_mobile(pw, label, width, height, deep):
     check(f"{label}·문서 넘침 0 (scrollHeight-innerHeight)", m["doc"]["sh"] - m["vh"] == 0,
           (m["doc"]["sh"], m["vh"]))
     check(f"{label}·시간표 스크롤 넘침 0px", m["scr_sh"] - m["scr_ch"] == 0, (m["scr_sh"], m["scr_ch"]))
-    check(f"{label}·1시간 칸 40~46px", m["kh"] is not None and 40 <= int(m["kh"]) <= 46, m["kh"])
+    check(f"{label}·1시간 칸 40~96px(남는 높이 꽉 채움)", m["kh"] is not None and 40 <= int(m["kh"]) <= 96, m["kh"])
+    gap = m["tabbar"]["top"] - m["body"]["bottom"]
+    check(f"{label}·하단 여백 없음(시간표 아래 남는 높이 ≤ 16px)", -0.5 <= gap <= 16, gap)
     check(f"{label}·12:00~18:00(접힘) 상태", m["minh"] == "12", m["minh"])
     check(f"{label}·가로 넘침 없음", m["doc"]["sw"] <= m["doc"]["cw"] + 1 and m["outRight"] == [],
           (m["doc"]["sw"], m["doc"]["cw"], m["outRight"]))

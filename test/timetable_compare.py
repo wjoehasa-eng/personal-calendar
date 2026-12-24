@@ -212,12 +212,17 @@ def run_viewport(pw, label, width, height, deep):
     check(f"{label}·수 목록: 방송댄스·음악줄넘기·창의과학B·플루트",
           all(any(x.startswith(n) for x in opts["wed"]) for n in ["방송댄스", "음악줄넘기", "창의과학B", "플루트"]), opts["wed"])
 
-    page.locator('#kidWeek select[data-kaftday="mon"]').select_option("mon-mensa")
-    page.wait_for_timeout(350)
-    page.locator('#kidWeek select[data-kaftday="tue"]').select_option("care")
-    page.wait_for_timeout(350)
-    page.locator('#kidWeek select[data-kaftday="wed"]').select_option("dol")
-    page.wait_for_timeout(400)
+    # v2.3.3: 방과후 드롭다운은 주간 범위(이 주간만/이 주간 및 향후/모든 일정/취소)를 묻습니다 — 여기서는 '모든 일정'으로 기본 규칙(base)에 답습니다.
+    def pick_aft(day, val, scope="all"):
+        page.locator('#kidWeek select[data-kaftday="%s"]' % day).select_option(val)
+        page.wait_for_timeout(350)
+        assert page.locator("#scope").is_visible(), "방과후 선택 범위 창이 뜨지 않았습니다"
+        page.click('#scopeFoot [data-ttscope="%s"]' % scope)
+        page.wait_for_timeout(450)
+
+    pick_aft("mon", "mon-mensa")
+    pick_aft("tue", "care")
+    pick_aft("wed", "dol")
     blocks = page.evaluate(
         """()=>[...document.querySelectorAll('#kidWeek .kaftb')].map(x=>{
             const col=x.closest('.kcol[data-kcol]');
@@ -237,6 +242,7 @@ def run_viewport(pw, label, width, height, deep):
     kdc = [b for b in blocks if "kdc" in b["cls"]][0]
     check(f"{label}·수 돌봄교실 블록(13:40~17:00)", kdc["name"] == "돌봄교실" and kdc["time"] == "13:40~17:00", kdc)
     # 높이 비율 확인: 80분 블록 ≈ 80/60*kh, 돌봄 200분 ≈ 200/60*kh
+    st = tt_state(page)        # 방과후 요약 칩 줄이 생기면 폰 자동 맞춤 높이가 다시 계산되므로 이후 값을 읽습니다
     kh = float(st["kh"])
     check(f"{label}·맞춤형 블록 높이 80분 비례", abs(kfm["h"] - (80 / 60 * kh - 2)) <= 6, (kfm["h"], kh))
     check(f"{label}·돌봄 블록 높이 13:40~17:00 비례", abs(kdc["h"] - (200 / 60 * kh - 2)) <= 6, (kdc["h"], kh))

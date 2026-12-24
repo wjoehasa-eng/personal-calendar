@@ -713,7 +713,7 @@ input[type=date],input[type=time]{font-family:inherit}
 .kafchip.kaf{background:#ede9fe;color:#5b21b6;border-color:#c4b5fd}
 .kaftb{position:absolute;left:1px;right:1px;display:flex;flex-direction:column;justify-content:center;border-radius:6px;padding:2px 3px;font-size:9.5px;line-height:1.2;overflow:hidden;box-sizing:border-box;pointer-events:none;z-index:1}
 .kaftb b{display:block;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.kaftb span{display:block;font-size:8.5px;font-weight:600;white-space:nowrap;opacity:.92}
+.kaftb span{display:block;font-size:8.5px;font-weight:600;white-space:normal;line-height:1.15;letter-spacing:-.2px;opacity:.92}
 .kaftb.kfm{background:rgba(167,243,208,.5);border:1.5px dashed #34d399;color:#065f46}
 .kaftb.kdc{background:rgba(253,230,138,.5);border:1.5px dashed #f59e0b;color:#92400e}
 .kaftb.kaf{background:rgba(233,213,255,.55);border:1.5px dashed #a855f7;color:#5b21b6}
@@ -724,7 +724,7 @@ input[type=date],input[type=time]{font-family:inherit}
   .kw-aftsum{padding-left:38px}
   .kafchip{font-size:9px;padding:1px 6px}
   .kaftb{font-size:8.5px;padding:1px 2px}
-  .kaftb span{font-size:7.5px}
+  .kaftb span{font-size:7.5px;letter-spacing:-.3px}
 }
 .kblk.done,.kachip.done{background:#1e293b !important;color:#f8fafc !important;text-decoration:line-through;opacity:.92}
 .kitem.done .kti{text-decoration:line-through;color:#64748b}
@@ -1779,7 +1779,7 @@ body.tab-kids .sidebar{display:none}
 
 <script>
 /* =====================================================================
-   내 캘린더 — 단일 파일 앱 (v2.3.2)
+   내 캘린더 — 단일 파일 앱 (v2.3.3)
    개인 캘린더 + 육아 홈·시간표(아이 일정·준비물·학원 시간표)를 한 앱에 담았습니다.
    아래쪽 탭으로 👶 육아 홈 · 🗓️ 시간표 · 📅 개인 캘린더를 오갑니다.
    저장: Firebase Firestore(실시간, Google 로그인 단독 잠금) / 비공개 구글 시트(App) / 이 브라우저.
@@ -1868,7 +1868,10 @@ function evColor(ev, cal, occDate){
 const PREFS = {weekStart:0, appTitle:'내 캘린더', appTitleUpdatedAt:'', showKidsInCal:false,
   /* 시간표 탭 「하교 가로선」 스위치·규칙 (이 기기 + 클라우드 설정에 함께 남김)
      ttRules: 기본 규칙(base) + 이 주간 및 향후(fromWeeks) + 이 주간만(overrides) */
-  ttCompare:false, ttTerm:'1', ttUpdatedAt:'', ttRules:null, ttRulesUpdatedAt:'', ttAft:null};
+  ttCompare:false, ttTerm:'1', ttUpdatedAt:'', ttRules:null, ttRulesUpdatedAt:'', ttAft:null,
+  /* 방과후·돌봄 선택도 하교 가로선과 같은 주간 범위 구조 — base / fromWeeks / overrides.
+     (예전 ttAft 전역 값은 base로 안전하게 옮겨 씁니다) */
+  ttAftRules:null, ttAftRulesUpdatedAt:''};
 let TODAY = startOfDay(new Date());
 /* 자정을 넘겨 앱을 켜 두어도 '오늘'이 어제로 남지 않도록 다시 계산합니다. */
 function refreshToday(){
@@ -1959,6 +1962,8 @@ function loadLocal(){
     if(p.ttRules&&typeof p.ttRules==='object') PREFS.ttRules=p.ttRules;
     if(typeof p.ttRulesUpdatedAt==='string') PREFS.ttRulesUpdatedAt=p.ttRulesUpdatedAt;
     if(p.ttAft&&typeof p.ttAft==='object') PREFS.ttAft=p.ttAft;
+    if(p.ttAftRules&&typeof p.ttAftRules==='object') PREFS.ttAftRules=p.ttAftRules;
+    if(typeof p.ttAftRulesUpdatedAt==='string') PREFS.ttAftRulesUpdatedAt=p.ttAftRulesUpdatedAt;
   }catch(e){}
 }
 
@@ -4575,7 +4580,7 @@ function openSettings(){
   $('#setWeekStart').value=String(PREFS.weekStart);
   $('#setAppTitle').value=PREFS.appTitle||'내 캘린더';
   const nCnt=noticeAll().length, evCnt=state.events.length-nCnt;
-  $('#setVersion').textContent='내 캘린더 v2.3.2 · 일정 '+evCnt+'개'+(nCnt?' · 공지 '+nCnt+'개':'')+' · 캘린더 '+state.cals.length+'개 · 육아 일정 '+kidData.events.length+'개'+(fbMode()?' · Firebase 실시간 동기화':'');
+  $('#setVersion').textContent='내 캘린더 v2.3.3 · 일정 '+evCnt+'개'+(nCnt?' · 공지 '+nCnt+'개':'')+' · 캘린더 '+state.cals.length+'개 · 육아 일정 '+kidData.events.length+'개'+(fbMode()?' · Firebase 실시간 동기화':'');
   fbFillConfig();
   renderKidsSettings();
   setMsg(''); setSyncInfo();
@@ -5326,8 +5331,9 @@ function renderKidWeek(overrideKh){
   h+='</div>';
   /* 하교 가로선 ON일 때 요일 칸 위에 방과후·돌봄 선택 줄 (그 주 첫째 하교 시각 기준) */
   const ttWeekDays=PREFS.ttCompare?ttRulesForWeek(ws):null;
+  const ttWeekAft=PREFS.ttCompare?ttAftRulesForWeek(ws):null;   // 그 주에 유효한 방과후·돌봄 선택
   if(PREFS.ttCompare){
-    const aft=ttAftState();
+    const aft=ttWeekAft;
     h+='<div class="kwg kw-aft" role="group" aria-label="방과후·돌봄 선택"><div class="klbl">방과후</div>';
     for(let c=0;c<7;c++){
       const key=c<TT_DAYS.length?TT_DAYS[c][0]:null;
@@ -5413,12 +5419,12 @@ function renderKidWeek(overrideKh){
     }
     /* 방과후·맞춤형·돌봄 시뮬레이션 블록 — 실제 일정이 아니므로 pointer-events:none, 가로선 아래·일정 위 */
     if(PREFS.ttCompare && c<TT_DAYS.length){
-      const seg=ttAftSeg(TT_DAYS[c][0], ttAftState()[TT_DAYS[c][0]], ttWeekDays);
+      const seg=ttAftSeg(TT_DAYS[c][0], ttWeekAft[TT_DAYS[c][0]], ttWeekDays);
       if(seg){
         let s0=Math.max(seg.s,minH*60), e0=Math.min(seg.e,maxH*60);
         if(e0>s0){
           const top=(s0-minH*60)/60*kh, hgt=Math.max(16,(e0-s0)/60*kh-2);
-          h+='<div class="kaftb '+seg.cls+'" style="top:'+top.toFixed(1)+'px;height:'+hgt.toFixed(1)+'px" title="'+esc(seg.tip)+'"><b>'+esc(seg.name)+'</b><span>'+esc(seg.st+'~'+seg.en)+'</span></div>';
+          h+='<div class="kaftb '+seg.cls+'" style="top:'+top.toFixed(1)+'px;height:'+hgt.toFixed(1)+'px" title="'+esc(seg.tip)+'"><b>'+esc(seg.name)+'</b><span>'+esc(seg.st)+'~<wbr>'+esc(seg.en)+'</span></div>';
         }
       }
     }
@@ -5443,15 +5449,14 @@ function renderKidWeek(overrideKh){
     const adEl=el.querySelector('.kwallday');
     if(scr && scr.clientHeight>0){
       if(isMob){
-        /* 폰: 기본 12:00~18:00이 한 화면에 넘침 없이 들어오게 40~46px/시간 안에서 맞춥니다.
-           (넘침이 없으면 기본 46px 그대로 — 늘리지 않고 슬림하게 유지) */
-        const over=scr.scrollHeight-scr.clientHeight;
-        if(over>0){
-          const bodyEl=el.querySelector('.kwbody');
-          const curH=bodyEl?bodyEl.offsetHeight:kh*(maxH-minH);
-          const fit=Math.max(40,Math.min(46,Math.floor((curH-over)/(maxH-minH))));
-          if(fit!==kh) renderKidWeek(fit);
-        }
+        /* 폰: 12:00~18:00 그리드가 스크롤 판 끝(탭 바 바로 위)까지 꽉 차게 — 남는 높이를
+           1시간 칸에 그대로 배분합니다(40~96px). 바닥 여백을 뺀 높이에서 내림하므로 넘침은 0입니다. */
+        const bodyEl=el.querySelector('.kwbody');
+        const padB=parseFloat(getComputedStyle(scr).paddingBottom)||0;
+        const bodyTop=bodyEl?(bodyEl.getBoundingClientRect().top-scr.getBoundingClientRect().top+scr.scrollTop):(hrEl?hrEl.offsetHeight:0)+(adEl?adEl.offsetHeight:0)+10;
+        const avail=Math.floor(scr.clientHeight-bodyTop-padB);
+        const fit=Math.max(40,Math.min(96,Math.floor(avail/(maxH-minH))));
+        if(fit!==kh) renderKidWeek(fit);
       } else {
         const avail=scr.clientHeight-(hrEl?hrEl.offsetHeight:0)-(adEl?adEl.offsetHeight:0)-26;
         const fit=Math.max(44,Math.min(92,Math.floor(avail/(maxH-minH))));
@@ -5577,22 +5582,115 @@ function ttNormAft(o){
   });
   return out;
 }
-function ttAftState(){
-  if(!PREFS.ttAft||typeof PREFS.ttAft!=='object') PREFS.ttAft=ttEmptyAft();
-  else PREFS.ttAft=ttNormAft(PREFS.ttAft);
-  return PREFS.ttAft;
+function ttAftEmpty(o){ return !o || TT_DAYS.every(function(x){ return !o[x[0]]; }); }
+function ttNormAftRules(r){
+  const out={base:null, fromWeeks:[], overrides:{}};
+  if(!r||typeof r!=='object') return out;
+  if(r.base&&typeof r.base==='object'&&!r.base.deleted) out.base=ttNormAft(r.base);
+  if(Array.isArray(r.fromWeeks)){
+    const at={};
+    r.fromWeeks.forEach(function(f){
+      if(!f||typeof f!=='object') return;
+      const from=String(f.from||'').slice(0,10);
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(from)) return;
+      const e=f.deleted?{from:from,deleted:true}:{from:from,days:ttNormAft(f.days)};
+      if(at[from]!=null) out.fromWeeks[at[from]]=e; else { at[from]=out.fromWeeks.length; out.fromWeeks.push(e); }
+    });
+    out.fromWeeks.sort(function(a,b){ return a.from<b.from?-1:a.from>b.from?1:0; });
+  }
+  if(r.overrides&&typeof r.overrides==='object'){
+    Object.keys(r.overrides).forEach(function(k){
+      const kk=String(k).slice(0,10);
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(kk)) return;
+      const v=r.overrides[k];
+      if(!v||typeof v!=='object') return;
+      out.overrides[kk]=v.deleted?{deleted:true}:{days:ttNormAft(v.days)};
+    });
+  }
+  return out;
 }
-function ttSetAft(day, id){
-  const aft=ttAftState();
-  if(!TT_DWKEY_INV[day]) return;
-  const v=String(id||'');
-  aft[day]=(v==='care'||v==='dol')?v:(ttAftFind(day,v)?v:'');
-  PREFS.ttAft=aft;
-  PREFS.ttUpdatedAt=new Date().toISOString();
+/* 처음 한 번이면 예전 전역 ttAft 값을 base로 옮겨(하위 호환) 규칙을 세웁니다. */
+function ttAftRulesInit(){
+  if(!PREFS.ttAftRules||typeof PREFS.ttAftRules!=='object'){
+    const legacy=(PREFS.ttAft&&typeof PREFS.ttAft==='object')?ttNormAft(PREFS.ttAft):ttEmptyAft();
+    PREFS.ttAftRules=ttNormAftRules({base:legacy});
+    try{ localStorage.setItem(LS.prefs,JSON.stringify(PREFS)); }catch(e){}
+  } else {
+    PREFS.ttAftRules=ttNormAftRules(PREFS.ttAftRules);
+  }
+  return PREFS.ttAftRules;
+}
+/* 그 주(월요일 키)의 방과후·돌봄 선택 — 예외 → 이 주간 및 향후 → 기본 */
+function ttAftRulesForWeek(weekKey){
+  const R=ttAftRulesInit();
+  const ov=R.overrides[weekKey];
+  if(ov) return ov.deleted?ttEmptyAft():ttNormAft(ov.days);
+  let pick=null;
+  for(let i=0;i<R.fromWeeks.length;i++){ if(R.fromWeeks[i].from<=weekKey) pick=R.fromWeeks[i]; }
+  if(pick) return pick.deleted?ttEmptyAft():ttNormAft(pick.days);
+  return R.base?ttNormAft(R.base):ttEmptyAft();
+}
+function ttSaveAftRules(){
+  PREFS.ttAftRulesUpdatedAt=new Date().toISOString();
+  PREFS.ttUpdatedAt=PREFS.ttAftRulesUpdatedAt;
+  /* 예전 기기(옛 캐시)도 기본값은 읽을 수 있게 전역 ttAft에 base를 비춥니다 */
+  PREFS.ttAft=ttNormAft(PREFS.ttAftRules&&PREFS.ttAftRules.base);
   persistLocal(); fbSaveUiCfg();
-  if(state.tab==='kidWeek') renderKidWeek();
+}
+/* 적용 범위: week(이 주간만) · future(이 주간 및 향후) · all(모든 일정) */
+function ttApplyAftScope(scope, weekKey, days){
+  const R=ttNormAftRules(PREFS.ttAftRules);
+  const d=ttNormAft(days);
+  const del=ttAftEmpty(d);
+  if(scope==='week'){
+    R.overrides[weekKey]=del?{deleted:true}:{days:d};
+  } else if(scope==='future'){
+    R.fromWeeks=R.fromWeeks.filter(function(f){ return f.from<weekKey; });
+    R.fromWeeks.push(del?{from:weekKey,deleted:true}:{from:weekKey,days:d});
+    Object.keys(R.overrides).forEach(function(k){ if(k>=weekKey) delete R.overrides[k]; });
+  } else if(scope==='all'){
+    R.base=del?null:d;
+    R.fromWeeks=[]; R.overrides={};
+  } else return false;
+  PREFS.ttAftRules=R;
+  ttSaveAftRules();
+  return true;
 }
 const TT_DWKEY_INV={mon:1,tue:2,wed:3,thu:4,fri:5};
+function ttAftDayLabel(dayKey){ for(let i=0;i<TT_DAYS.length;i++) if(TT_DAYS[i][0]===dayKey) return TT_DAYS[i][1]; return dayKey; }
+function ttAftChoiceLabel(dayKey, v){
+  if(!v) return '선택 안 함';
+  if(v==='care') return '초1,2 맞춤형';
+  if(v==='dol') return '돌봄교실';
+  const a=ttAftFind(dayKey,v); return a?a.name:v;
+}
+/* 드롭다운 변경 — 수업 선택·선택 안 함(삭제) 모두 범위(이 주간만 / 이 주간 및 향후 / 모든 일정 / 취소)를 묻습니다 */
+function ttAftSelectChanged(sel){
+  const day=sel.dataset.kaftday;
+  if(!TT_DWKEY_INV[day]) return;
+  const wk=kidWeekStart||kWeekStart(kToday());
+  const cur=ttAftRulesForWeek(wk);
+  const prev=cur[day]||'';
+  const v=String(sel.value||'');
+  const next=(v==='care'||v==='dol')?v:(ttAftFind(day,v)?v:'');
+  if(next===prev) return;
+  const days=ttNormAft(cur); days[day]=next;
+  const del=!next;
+  const label='「'+ttWeekRange(wk)+'」 '+ttAftDayLabel(day)+'요일 방과후';
+  ttScopeDialog({
+    title:del?'방과후·돌봄 지우기':'방과후·돌봄 저장',
+    body:label+': 「'+(prev?ttAftChoiceLabel(day,prev):'선택 안 함')+'」 → 「'+ttAftChoiceLabel(day,next)+'」\n어디에 적용할까요?'
+  }).then(function(scope){
+    if(!scope){ sel.value=prev; return; }          // 취소 — 드롭다운 표시도 원래 값으로
+    if(!ttApplyAftScope(scope, wk, days)){ sel.value=prev; return; }
+    if(state.tab==='kidWeek') renderKidWeek();
+    let msg;
+    if(scope==='week') msg=del?'이 주간의 방과후만 지웠어요':'이 주간에만 적용했어요';
+    else if(scope==='future') msg=del?'이번 주부터 이후 모든 주의 방과후를 지웠어요':'이번 주부터 이후 모든 주에 적용했어요';
+    else msg=del?'모든 주간의 방과후를 지웠어요':'모든 주간에 적용했어요';
+    toast(msg);
+  });
+}
 /* 선택한 요일의 방과후/맞춤형/돌봄 시간 구간 */
 function ttAftSeg(dayKey, sel, weekDays){
   if(!sel) return null;
@@ -6322,7 +6420,7 @@ function bindKids(){
       saveKidExpand(exp); renderKidWeek(); return;
     }
     const as=e.target.closest('[data-kaftday]');
-    if(as){ ttSetAft(as.dataset.kaftday, as.value); return; }
+    if(as){ ttAftSelectChanged(as); return; }
   });
   $('#ttmClose').addEventListener('click',ttCloseSettings);
   $('#ttmCancel').addEventListener('click',ttCloseSettings);
@@ -7420,6 +7518,7 @@ function fbSaveUiCfg(){
   let p;
   try{ p=FB.mod.fs.setDoc(fbSheetCfgRef(),{ttCompare:!!PREFS.ttCompare,ttTerm:String(PREFS.ttTerm||'1'),ttUpdatedAt:String(PREFS.ttUpdatedAt||''),
     ttRules:(PREFS.ttRules&&typeof PREFS.ttRules==='object')?PREFS.ttRules:null,ttRulesUpdatedAt:String(PREFS.ttRulesUpdatedAt||''),
+    ttAftRules:(PREFS.ttAftRules&&typeof PREFS.ttAftRules==='object')?PREFS.ttAftRules:null,ttAftRulesUpdatedAt:String(PREFS.ttAftRulesUpdatedAt||''),
     ttAft:(PREFS.ttAft&&typeof PREFS.ttAft==='object')?PREFS.ttAft:null},{merge:true}); }
   catch(e){ p=Promise.reject(e); }
   return fbRace(Promise.resolve(p).then(function(){ return true; }),8000,false);
@@ -7435,11 +7534,17 @@ function fbLoadUiCfg(){
     const d=has?(snap.data()||{}):{};
     const stamp=String(d.ttUpdatedAt||'');
     const rStamp=String(d.ttRulesUpdatedAt||'');
+    const aStamp=String(d.ttAftRulesUpdatedAt||'');
     let changed=false, pushBack=false;
     if(stamp && (!PREFS.ttUpdatedAt || stamp>PREFS.ttUpdatedAt)){
       if(typeof d.ttCompare==='boolean') PREFS.ttCompare=d.ttCompare;
       if(d.ttTerm==='1'||d.ttTerm==='2') PREFS.ttTerm=d.ttTerm;
-      if(d.ttAft&&typeof d.ttAft==='object') PREFS.ttAft=ttNormAft(d.ttAft);
+      if(d.ttAft&&typeof d.ttAft==='object'){
+        PREFS.ttAft=ttNormAft(d.ttAft);
+        /* 예전 구조(전역 ttAft)만 있는 클라우드 설정 → 규칙 base로 옮깁니다 */
+        if(!aStamp && (!PREFS.ttAftRulesUpdatedAt || stamp>PREFS.ttAftRulesUpdatedAt))
+          PREFS.ttAftRules=ttNormAftRules({base:PREFS.ttAft});
+      }
       PREFS.ttUpdatedAt=stamp;
       changed=true;
     } else if(PREFS.ttUpdatedAt && (!stamp || PREFS.ttUpdatedAt>stamp)){
@@ -7454,6 +7559,14 @@ function fbLoadUiCfg(){
     } else if(!rStamp && stamp && (!PREFS.ttRulesUpdatedAt || stamp>PREFS.ttRulesUpdatedAt) && d.ttRules&&typeof d.ttRules==='object'){
       PREFS.ttRules=ttNormRules(d.ttRules);
       changed=true;
+    }
+    if(aStamp && (!PREFS.ttAftRulesUpdatedAt || aStamp>PREFS.ttAftRulesUpdatedAt)){
+      if(d.ttAftRules&&typeof d.ttAftRules==='object') PREFS.ttAftRules=ttNormAftRules(d.ttAftRules);
+      PREFS.ttAftRulesUpdatedAt=aStamp;
+      if(PREFS.ttAftRules&&PREFS.ttAftRules.base) PREFS.ttAft=ttNormAft(PREFS.ttAftRules.base);
+      changed=true;
+    } else if(PREFS.ttAftRulesUpdatedAt && (!aStamp || PREFS.ttAftRulesUpdatedAt>aStamp)){
+      pushBack=true;
     }
     if(changed){
       try{ localStorage.setItem(LS.prefs,JSON.stringify(PREFS)); }catch(e){}
